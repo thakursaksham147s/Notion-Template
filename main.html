@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockOS v2 — Global Investor Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"] {
+  --bg:#0a0b0e;--bg2:#0f1117;--bg3:#141720;--card:#161b27;--card2:#1c2235;
+  --border:#232a3e;--border2:#2d3654;
+  --green:#00e676;--green2:#00c853;--green-dim:rgba(0,230,118,0.1);
+  --red:#ff5252;--red-dim:rgba(255,82,82,0.1);
+  --yellow:#ffd740;--yellow-dim:rgba(255,215,64,0.1);
+  --blue:#448aff;--blue-dim:rgba(68,138,255,0.1);
+  --purple:#b388ff;--purple-dim:rgba(179,136,255,0.1);
+  --orange:#ff9100;--orange-dim:rgba(255,145,0,0.1);
+  --text:#e8ecf4;--text2:#9ba8c4;--text3:#5c6b8a;
+  --mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;
+}
+[data-theme="light"] {
+  --bg:#f0f2f7;--bg2:#ffffff;--bg3:#e6e9f2;--card:#ffffff;--card2:#f4f6fb;
+  --border:#d0d6e8;--border2:#b4bdd4;
+  --green:#00a854;--green2:#009248;--green-dim:rgba(0,168,84,0.1);
+  --red:#e53935;--red-dim:rgba(229,57,53,0.1);
+  --yellow:#f9a825;--yellow-dim:rgba(249,168,37,0.1);
+  --blue:#1976d2;--blue-dim:rgba(25,118,210,0.1);
+  --purple:#7b1fa2;--purple-dim:rgba(123,31,162,0.1);
+  --orange:#e65100;--orange-dim:rgba(230,81,0,0.1);
+  --text:#1a1f36;--text2:#4a5470;--text3:#8892a8;
+  --mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;display:flex;overflow-x:hidden;}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:20px 18px 14px;border-bottom:1px solid var(--border);}
+.sidebar-logo .brand{font-family:var(--sans);font-size:16px;font-weight:800;color:var(--green);}
+.sidebar-logo .sub{font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{padding:10px 0;flex:1;}
+.nav-section-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:14px 18px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;font-size:12px;color:var(--text2);border-left:2px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:var(--green-dim);color:var(--green);border-left-color:var(--green);}
+.nav-item .icon{font-size:13px;width:16px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700;}
+.sidebar-bottom{padding:14px;border-top:1px solid var(--border);}
+.market-status{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.market-status .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.market-status .label{font-size:11px;color:var(--text2);}
+.market-status .time{font-size:10px;color:var(--text3);margin-top:2px;}
+.main{margin-left:220px;flex:1;overflow-y:auto;min-height:100vh;}
+.page{display:none;padding:28px 32px;max-width:1200px;}
+.page.active{display:block;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.page-title{font-family:var(--sans);font-size:22px;font-weight:800;}
+.page-title span{color:var(--green);}
+.topbar-right{display:flex;gap:8px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;letter-spacing:0.5px;text-transform:uppercase;}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover{background:var(--green2);transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.btn-orange{background:var(--orange);color:#000;}
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.tab-btn{padding:10px 18px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.15s;letter-spacing:0.5px;text-transform:uppercase;}
+.tab-btn:hover{color:var(--text2);}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;transition:border 0.2s;}
+.card:hover{border-color:var(--border2);}
+.card-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.card-value{font-family:var(--sans);font-size:26px;font-weight:800;}
+.card-change{font-size:11px;margin-top:3px;}
+.up{color:var(--green);}.down{color:var(--red);}
+.green{color:var(--green);}.red{color:var(--red);}.yellow{color:var(--yellow);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;margin-top:24px;}
+.section-title{font-family:var(--sans);font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:inline-block;width:3px;height:14px;background:var(--green);border-radius:2px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.5px;}
+.badge-green{background:var(--green-dim);color:var(--green);}
+.badge-red{background:var(--red-dim);color:var(--red);}
+.badge-yellow{background:var(--yellow-dim);color:var(--yellow);}
+.badge-blue{background:var(--blue-dim);color:var(--blue);}
+.badge-gray{background:rgba(155,168,196,0.1);color:var(--text2);}
+.badge-purple{background:var(--purple-dim);color:var(--purple);}
+.badge-orange{background:var(--orange-dim);color:var(--orange);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead tr{border-bottom:1px solid var(--border2);}
+th{text-align:left;padding:10px 12px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);font-weight:600;}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--card2);}
+.stock-name{color:var(--text);font-weight:700;}
+.stock-ticker{color:var(--text3);font-size:10px;}
+.holding-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+.short-term{background:var(--yellow-dim);color:var(--yellow);}
+.long-term{background:var(--blue-dim);color:var(--blue);}
+.pnl-positive{color:var(--green);font-weight:700;}
+.pnl-negative{color:var(--red);font-weight:700;}
+.progress-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;background:var(--green);transition:width 1s ease;}
+.ticker-tape{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:7px 0;margin-bottom:24px;}
+.ticker-inner{display:inline-block;animation:ticker 60s linear infinite;font-size:11px;white-space:nowrap;}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-item{display:inline-block;margin:0 20px;}
+.tick-name{color:var(--text3);}
+.tick-price{color:var(--text);font-weight:600;margin:0 4px;}
+.tick-chg.pos{color:var(--green);}
+.tick-chg.neg{color:var(--red);}
+.mood-bar-track{height:8px;background:linear-gradient(90deg,var(--red) 0%,var(--yellow) 50%,var(--green) 100%);border-radius:4px;position:relative;margin:14px 0 6px;}
+.mood-needle{position:absolute;top:-5px;width:18px;height:18px;background:#fff;border-radius:50%;border:3px solid var(--green);transform:translateX(-50%);box-shadow:0 0 10px rgba(0,230,118,0.4);transition:left 0.8s cubic-bezier(0.34,1.56,0.64,1);}
+.mood-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);}
+.index-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.index-row:last-child{border-bottom:none;}
+.index-name{color:var(--text2);font-weight:600;}
+.roadmap-container{position:relative;}
+.roadmap-line{position:absolute;left:28px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--green) 0%,var(--yellow) 50%,var(--red) 80%,var(--border) 100%);z-index:0;}
+.module-card{position:relative;z-index:1;margin-bottom:12px;}
+.module-outer{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border 0.2s;}
+.module-outer:hover{border-color:var(--border2);}
+.module-header{padding:16px 20px 16px 68px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;position:relative;user-select:none;}
+.module-icon-wrap{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--border);background:var(--bg2);z-index:2;}
+.module-icon-wrap.done-icon{border-color:var(--green);background:var(--green-dim);}
+.module-icon-wrap.active-icon{border-color:var(--yellow);background:var(--yellow-dim);}
+.module-icon-wrap.locked-icon{border-color:var(--border);filter:grayscale(1);opacity:0.5;}
+.module-meta{flex:1;}
+.module-level{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:2px;}
+.module-title{font-family:var(--sans);font-size:14px;font-weight:700;}
+.module-right{text-align:right;flex-shrink:0;margin-left:16px;}
+.module-progress-val{font-size:18px;font-weight:800;}
+.module-progress-text{font-size:10px;color:var(--text3);margin-top:1px;}
+.module-body{padding:0 20px 16px 68px;display:none;}
+.module-body.open{display:block;}
+.lesson-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);cursor:pointer;transition:color 0.15s;}
+.lesson-item:last-child{border-bottom:none;}
+.lesson-item:hover{color:var(--text);}
+.lesson-item.done-item{color:var(--text3);}
+.lesson-item.done-item .lesson-title{text-decoration:line-through;}
+.check-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;cursor:pointer;transition:all 0.15s;}
+.check-box.done{background:var(--green);border-color:var(--green);color:#000;font-weight:700;}
+.xp-bar-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px;}
+.xp-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--green),#00bfa5);border-radius:4px;transition:width 1s ease;}
+.streak-badge{background:var(--yellow-dim);border:1px solid rgba(255,215,64,0.3);border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:12px;}
+.search-wrap{position:relative;margin-bottom:16px;}
+.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 14px 9px 36px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border 0.15s;}
+.search-input:focus{border-color:var(--green);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);}
+.filter-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-tab{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--mono);transition:all 0.15s;text-transform:uppercase;letter-spacing:0.5px;}
+.filter-tab:hover,.filter-tab.active{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+.research-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;margin-bottom:18px;}
+.field-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.field-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border 0.15s;resize:vertical;}
+.field-input:focus{border-color:var(--green);}
+.field-input::placeholder{color:var(--text3);}
+.decision-row{display:flex;gap:10px;margin-top:14px;}
+.decision-btn{flex:1;padding:11px;border-radius:8px;border:1.5px solid var(--border);background:transparent;font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:all 0.15s;}
+.decision-btn.buy{color:var(--green);border-color:rgba(0,230,118,0.3);}
+.decision-btn.buy:hover,.decision-btn.selected-buy{background:var(--green-dim);border-color:var(--green);}
+.decision-btn.wait{color:var(--yellow);border-color:rgba(255,215,64,0.3);}
+.decision-btn.wait:hover,.decision-btn.selected-wait{background:var(--yellow-dim);border-color:var(--yellow);}
+.decision-btn.avoid{color:var(--red);border-color:rgba(255,82,82,0.3);}
+.decision-btn.avoid:hover,.decision-btn.selected-avoid{background:var(--red-dim);border-color:var(--red);}
+.journal-entry{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;transition:all 0.2s;}
+.journal-entry:hover{border-color:var(--border2);}
+.journal-entry-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;flex-wrap:wrap;}
+.entry-type-pill{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.5px;flex-shrink:0;}
+.type-bought-regret{background:var(--red-dim);color:var(--red);}
+.type-sold-regret{background:var(--orange-dim);color:var(--orange);}
+.type-didnt-buy{background:var(--yellow-dim);color:var(--yellow);}
+.type-held-too-long{background:var(--purple-dim);color:var(--purple);}
+.type-emotion{background:var(--blue-dim);color:var(--blue);}
+.entry-emotion-pill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.em-fomo{background:var(--yellow-dim);color:var(--yellow);}
+.em-panic{background:var(--red-dim);color:var(--red);}
+.em-greed{background:var(--orange-dim);color:var(--orange);}
+.em-overconfidence{background:var(--purple-dim);color:var(--purple);}
+.em-impatience{background:var(--blue-dim);color:var(--blue);}
+.em-none{background:rgba(155,168,196,0.1);color:var(--text2);}
+.entry-stock{font-weight:800;font-size:13px;}
+.entry-date{font-size:10px;color:var(--text3);margin-left:auto;flex-shrink:0;}
+.entry-pnl-tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;}
+.journal-entry-body{padding:16px 18px;}
+.journal-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.journal-col-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.journal-col-text{font-size:12px;color:var(--text2);line-height:1.7;}
+.rule-box{border-radius:8px;padding:10px 14px;font-size:12px;margin-top:4px;}
+.rule-box-green{background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);color:var(--green);}
+.rule-box-yellow{background:var(--yellow-dim);border:1px solid rgba(255,215,64,0.2);color:var(--yellow);}
+.rule-box-red{background:var(--red-dim);border:1px solid rgba(255,82,82,0.2);color:var(--red);}
+.trade-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.trade-item:last-child{border-bottom:none;}
+.trade-item:hover{background:var(--card2);}
+.trade-action{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.trade-action.buy{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,0.2);}
+.trade-action.sell{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,82,82,0.2);}
+.trade-info{flex:1;}
+.trade-stock{font-weight:700;color:var(--text);font-size:13px;}
+.trade-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.trade-right{text-align:right;}
+.trade-total{font-weight:700;color:var(--text);font-size:13px;}
+.trade-pnl{font-size:11px;margin-top:2px;font-weight:600;}
+.trade-note{font-size:11px;color:var(--text3);background:var(--bg3);border-radius:6px;padding:4px 10px;max-width:200px;text-align:right;}
+.trade-tag{padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;}
+.trade-tag-long{background:var(--blue-dim);color:var(--blue);}
+.trade-tag-short{background:var(--yellow-dim);color:var(--yellow);}
+.trade-empty{text-align:center;padding:40px;color:var(--text3);font-size:13px;}
+.rule-card{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;transition:all 0.2s;}
+.rule-card:hover{border-color:var(--green);transform:translateX(3px);}
+.rule-card.broken{border-left:3px solid var(--red);}
+.rule-num{font-family:var(--sans);font-size:22px;font-weight:800;color:var(--green);opacity:0.25;min-width:32px;line-height:1;}
+.rule-text{font-size:12px;color:var(--text);line-height:1.6;font-weight:600;}
+.rule-sub{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.5;}
+.rule-actions{margin-left:auto;display:flex;gap:6px;flex-shrink:0;}
+.rule-btn{padding:4px 10px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:var(--mono);letter-spacing:0.5px;}
+.rule-btn-kept{background:var(--green-dim);color:var(--green);}
+.rule-btn-broke{background:var(--red-dim);color:var(--red);}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.qa-btn{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text2);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all 0.15s;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;}
+.qa-btn:hover{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:24px;width:520px;max-width:92vw;max-height:88vh;overflow-y:auto;}
+.modal-title{font-family:var(--sans);font-size:17px;font-weight:800;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{cursor:pointer;background:none;border:none;color:var(--text3);font-size:18px;}
+.modal-close:hover{color:var(--text);}
+.research-field{margin-bottom:14px;}
+.modal-section{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--border);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:12px;color:var(--text);z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--green);}
+.toast.error{border-left:3px solid var(--red);}
+.delete-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 8px;border-radius:4px;transition:all 0.15s;}
+.delete-btn:hover{background:var(--red-dim);color:var(--red);}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.text-sm{font-size:11px;color:var(--text3);}
+.mt8{margin-top:8px;}.mt16{margin-top:16px;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+@media(max-width:900px){.sidebar{width:180px;}.main{margin-left:180px;}.page{padding:16px;}.grid4{grid-template-columns:1fr 1fr;}.grid3{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.sidebar{display:none;}.main{margin-left:0;}.grid2,.grid3,.grid4{grid-template-columns:1fr;}.journal-2col{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+/* ── CURRENCY BAR ── */
+.currency-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:7px 32px;display:flex;align-items:center;gap:10px;font-size:11px;flex-wrap:wrap;}
+.conv-input{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 8px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;width:82px;}
+.conv-input:focus{border-color:var(--green);}
+.conv-sel{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 8px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;}
+.conv-result{color:var(--green);font-weight:700;font-size:12px;min-width:200px;}
+.conv-rates{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;}
+.conv-rate{font-size:10px;color:var(--text3);}
+.conv-rate b{color:var(--text2);}
+.theme-btn{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 9px;font-size:13px;cursor:pointer;line-height:1;transition:all 0.15s;}
+.theme-btn:hover{border-color:var(--green);}
+/* ── PIE CHART ── */
+.pie-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.pie-legend{display:flex;flex-direction:column;gap:7px;}
+.pie-leg-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);}
+.pie-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.pie-pct{margin-left:auto;font-weight:700;color:var(--text);padding-left:14px;}
+/* ── NOTES ── */
+.note-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-left:5px;vertical-align:middle;}
+.note-btn{background:none;border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--yellow);font-size:12px;padding:3px 7px;transition:all 0.15s;}
+.note-btn:hover{background:var(--yellow-dim);border-color:var(--yellow);}
+.notes-ta{width:100%;min-height:120px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;resize:vertical;}
+.notes-ta:focus{border-color:var(--green);}
+/* ── SECTOR CHIPS ── */
+.sector-chip{padding:4px 11px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:var(--mono);transition:all 0.15s;letter-spacing:0.5px;}
+.sector-chip.active,.sector-chip:hover{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);}
+/* ── ADD TO PORTFOLIO ── */
+.atp-btn{padding:3px 9px;border-radius:4px;font-size:9px;font-weight:700;cursor:pointer;border:1px solid var(--green);background:var(--green-dim);color:var(--green);font-family:var(--mono);transition:all 0.15s;white-space:nowrap;}
+.atp-btn:hover{background:var(--green);color:#000;}
+.atp-btn:disabled{opacity:0.35;cursor:not-allowed;pointer-events:none;}
+/* ── ALERTS ── */
+.alert-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;}
+.alert-ticker{font-weight:800;color:var(--text);font-size:13px;min-width:56px;}
+.alert-dir-badge{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.dir-above{background:var(--green-dim);color:var(--green);}
+.dir-below{background:var(--red-dim);color:var(--red);}
+.alert-triggered{border-color:var(--green)!important;animation:alertGlow 0.8s ease 3;}
+@keyframes alertGlow{0%,100%{box-shadow:none}50%{box-shadow:0 0 14px var(--green);}}
+/* ── WIDGET GRID ── */
+.widget-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.widget-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;cursor:grab;user-select:none;transition:border 0.2s,box-shadow 0.2s,opacity 0.2s;}
+.widget-card.dragging{opacity:0.4;box-shadow:0 8px 24px rgba(0,0,0,0.4);border-color:var(--green);}
+.widget-card.drag-over{border-color:var(--blue);background:var(--blue-dim);}
+.widget-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.widget-pin{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px;opacity:0.35;transition:all 0.15s;}
+.widget-pin:hover,.widget-pin.pinned{opacity:1;}
+/* ── P&L CALC ── */
+.pnl-result{border-radius:8px;padding:12px 16px;font-size:13px;font-weight:700;text-align:center;margin-top:10px;}
+.pnl-gain{background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);color:var(--green);}
+.pnl-loss{background:var(--red-dim);border:1px solid rgba(255,82,82,0.2);color:var(--red);}
+.calc-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;transition:background 0.15s;}
+.calc-row:last-child{border-bottom:none;}
+.calc-row:hover{background:var(--card2);}
+@media(max-width:900px){.widget-grid{grid-template-columns:1fr 1fr;}.currency-bar{padding:6px 16px;}.conv-rates{display:none;}}
+@media(max-width:640px){.widget-grid{grid-template-columns:1fr;}}
+select option{background:var(--card2);color:var(--text);}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo"><div class="brand">📈 StockOS</div><div class="sub">Global Dashboard</div><button class="theme-btn" onclick="toggleTheme()" id="themebtn" title="Toggle Light/Dark">🌙</button></div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="showPage('home',this)"><span class="icon">⚡</span> Home Dashboard</div>
+    <div class="nav-item" onclick="showPage('learning',this)"><span class="icon">🎓</span> Learning Roadmap</div>
+    <div class="nav-item" onclick="showPage('watchlist',this)"><span class="icon">👁</span> Watchlist <span class="nav-badge" id="watchlist-count">50</span></div>
+    <div class="nav-section-label">Research & Track</div>
+    <div class="nav-item" onclick="showPage('research',this)"><span class="icon">🔍</span> Stock Research</div>
+    <div class="nav-item" onclick="showPage('portfolio',this)"><span class="icon">💼</span> Portfolio</div>
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" onclick="showPage('alerts',this)"><span class="icon">🔔</span> Price Alerts <span class="nav-badge" id="alert-badge" style="background:var(--blue)">0</span></div>
+    <div class="nav-item" onclick="showPage('pnlcalc',this)"><span class="icon">🧮</span> P&L Calculator</div>
+    <div class="nav-section-label">Mindset</div>
+    <div class="nav-item" onclick="showPage('mistakes',this)"><span class="icon">📓</span> Trade Journal</div>
+    <div class="nav-item" onclick="showPage('rules',this)"><span class="icon">📜</span> My Rules</div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="market-status">
+      <div><span class="dot"></span><span class="label" id="market-label">NYSE Open</span></div>
+      <div class="time">9:30 AM – 4:00 PM EST</div>
+    </div>
+  </div>
+</nav>
+<div class="main">
+<!-- CURRENCY BAR -->
+<div class="currency-bar">
+  <span style="color:var(--text3);font-size:10px;letter-spacing:1px;text-transform:uppercase;">Convert</span>
+  <input type="number" class="conv-input" id="cv-amt" value="1000" oninput="doConvert()">
+  <select class="conv-sel" id="cv-from" onchange="doConvert()">
+    <option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>INR</option><option>CAD</option>
+  </select>
+  <span style="color:var(--text3)">→</span>
+  <span class="conv-result" id="cv-result">—</span>
+  <div class="conv-rates" id="cv-rates"></div>
+</div>
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="ticker-tape"><div class="ticker-inner" id="ticker"></div></div>
+  <div class="topbar">
+    <div><div class="page-title">Home <span>Dashboard</span></div><div class="text-sm mt8" id="today-date"></div></div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="openModal('modal-add-trade')">+ Log Trade</button>
+      <button class="btn btn-green" onclick="openModal('modal-add-stock')">+ Add Stock</button>
+    </div>
+  </div>
+  <div class="quick-actions">
+    <div class="qa-btn" onclick="openModal('modal-add-stock')">➕ Add Stock</div>
+    <div class="qa-btn" onclick="openModal('modal-add-trade')">💸 Log Trade</div>
+    <div class="qa-btn" onclick="showPage('research',null)">🔍 Research</div>
+    <div class="qa-btn" onclick="openModal('modal-add-journal')">📓 Log Mistake</div>
+    <div class="qa-btn" onclick="showPage('learning',null)">📚 Learn</div>
+    <div class="qa-btn" onclick="showPage('alerts',null)">🔔 Alerts</div>
+    <div class="qa-btn" onclick="exportCSV()">📤 Export CSV</div>
+  </div>
+  <!-- DASHBOARD WIDGETS (drag to reorder, pin favorites) -->
+  <div class="section-header"><div class="section-title">Dashboard</div><span style="font-size:11px;color:var(--text3)">Drag to reorder · 📌 pin to top</span></div>
+  <div class="widget-grid" id="widget-grid"></div>
+  <!-- PORTFOLIO ALLOCATION PIE CHART -->
+  <div class="section-header"><div class="section-title">Portfolio Allocation</div></div>
+  <div class="card" style="margin-bottom:20px">
+    <div id="pie-empty" style="text-align:center;padding:24px;color:var(--text3);font-size:12px">Add "Bought" stocks to see your sector allocation chart.</div>
+    <div class="pie-wrap" id="pie-wrap" style="display:none">
+      <canvas id="pie-canvas" width="170" height="170"></canvas>
+      <div class="pie-legend" id="pie-legend"></div>
+    </div>
+  </div>
+  <div class="section-header"><div class="section-title">Market Mood</div><span class="badge badge-green" id="mood-badge">BULLISH</span></div>
+  <div class="grid2" style="margin-bottom:0">
+    <div class="card">
+      <div class="card-label">Fear &amp; Greed Index</div>
+      <div class="flex-between" style="margin-bottom:2px">
+        <div><div class="card-value green" id="mood-val">68</div><div style="font-size:12px;color:var(--text2);margin-top:2px" id="mood-text">Greed Mode 🟢</div></div>
+        <div style="text-align:right;font-size:11px;color:var(--text3)"><div>Yesterday: 62</div><div>Last Week: 54</div><div style="margin-top:8px"><input type="range" min="0" max="100" value="68" style="width:80px;cursor:pointer" oninput="updateMood(this.value)"></div><div style="font-size:9px;margin-top:2px">Drag to simulate</div></div>
+      </div>
+      <div class="mood-bar-track"><div class="mood-needle" id="mood-needle" style="left:68%"></div></div>
+      <div class="mood-labels"><span>😨 Fear</span><span>😐 Neutral</span><span>🤑 Greed</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Global Indices</div>
+      <div class="index-row"><span class="index-name">S&amp;P 500</span><span style="font-weight:700">5,304</span><span class="up" style="font-size:11px">▲ +0.44%</span></div>
+      <div class="index-row"><span class="index-name">NASDAQ</span><span style="font-weight:700">18,832</span><span class="up" style="font-size:11px">▲ +0.88%</span></div>
+      <div class="index-row"><span class="index-name">DOW JONES</span><span style="font-weight:700">39,112</span><span class="up" style="font-size:11px">▲ +0.31%</span></div>
+      <div class="index-row"><span class="index-name">FTSE 100</span><span style="font-weight:700">8,214</span><span class="down" style="font-size:11px">▼ -0.18%</span></div>
+      <div class="index-row"><span class="index-name">DAX</span><span style="font-weight:700">18,720</span><span class="up" style="font-size:11px">▲ +0.56%</span></div>
+    </div>
+  </div>
+  <div class="section-header" style="margin-top:22px"><div class="section-title">Portfolio Summary</div><button class="btn btn-outline" onclick="showPage('portfolio',null)">View All →</button></div>
+  <div class="grid4">
+    <div class="card"><div class="card-label">Total Invested</div><div class="card-value" id="home-invested">$0</div><div class="card-change text-sm" id="home-stock-count">Across 0 stocks</div></div>
+    <div class="card"><div class="card-label">Current Value</div><div class="card-value green" id="home-value">$0</div><div class="card-change up" id="home-gain-abs">+$0</div></div>
+    <div class="card"><div class="card-label">Total P&amp;L</div><div class="card-value green" id="home-pnl-pct">+0%</div><div class="card-change up">Unrealized</div></div>
+    <div class="card"><div class="card-label">Holdings</div><div class="card-value" id="home-holdings-count">0</div><div class="card-change text-sm">Active positions</div></div>
+  </div>
+  <div class="grid2 mt16">
+    <div>
+      <div class="section-header"><div class="section-title">Watchlist Preview</div><button class="btn btn-outline" onclick="showPage('watchlist',null)">View All →</button></div>
+      <div class="card"><table><thead><tr><th>Stock</th><th>Price</th><th>Upside</th><th>Risk</th></tr></thead><tbody id="home-watchlist-preview"></tbody></table></div>
+    </div>
+    <div>
+      <div class="section-header"><div class="section-title">Learning Progress</div><button class="btn btn-outline" onclick="showPage('learning',null)">Continue →</button></div>
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:14px"><div><div class="card-label">Overall Progress</div><div class="card-value" id="home-overall-pct">62%</div></div><div style="font-size:32px">🎓</div></div>
+        <div style="margin-bottom:12px"><div class="flex-between text-sm" style="margin-bottom:5px"><span>Level 1: Basics</span><span style="color:var(--green)" id="home-l1">100%</span></div><div class="progress-track"><div class="progress-fill" id="home-l1-bar" style="width:100%"></div></div></div>
+        <div style="margin-bottom:12px"><div class="flex-between text-sm" style="margin-bottom:5px"><span>Level 2: Analysis</span><span style="color:var(--yellow)" id="home-l2">60%</span></div><div class="progress-track"><div class="progress-fill" id="home-l2-bar" style="width:60%;background:var(--yellow)"></div></div></div>
+        <div><div class="flex-between text-sm" style="margin-bottom:5px"><span>Level 3: Risk</span><span style="color:var(--red)" id="home-l3">20%</span></div><div class="progress-track"><div class="progress-fill" id="home-l3-bar" style="width:20%;background:var(--red)"></div></div></div>
+        <div class="divider"></div>
+        <div class="text-sm" style="color:var(--text2)">📌 Next: <span style="color:var(--yellow)" id="next-lesson-text">Debt Analysis</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEARNING PAGE -->
+<div class="page" id="page-learning">
+  <div class="topbar"><div><div class="page-title">Learning <span>Roadmap</span></div><div class="text-sm mt8">Master investing — one concept at a time</div></div><div class="topbar-right"><div class="streak-badge">🔥 <span id="streak-val">3</span> day streak</div></div></div>
+  <div class="xp-bar-wrap">
+    <div class="flex-between" style="margin-bottom:10px"><div><div class="text-sm">Current Level</div><div style="font-family:var(--sans);font-size:18px;font-weight:800;color:var(--green)" id="xp-level-label">📊 Analyst</div></div><div style="text-align:right"><div class="text-sm">XP Progress</div><div style="font-size:12px;color:var(--text2)"><span id="xp-current">650</span> / <span id="xp-max">1000</span> XP</div></div></div>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:65%"></div></div>
+    <div class="flex-between" style="margin-top:8px"><div class="text-sm">Completed: <span style="color:var(--green)" id="total-done">13</span> / <span id="total-lessons">21</span> lessons</div><div class="text-sm">Next: <span style="color:var(--purple)">📈 Senior Analyst</span></div></div>
+  </div>
+  <div class="roadmap-container" id="roadmap"><div class="roadmap-line"></div></div>
+</div>
+
+<!-- WATCHLIST PAGE -->
+<div class="page" id="page-watchlist">
+  <div class="topbar"><div class="page-title">Stock <span>Watchlist</span></div><div style="display:flex;gap:8px"><button class="btn btn-outline" onclick="exportCSV()">📤 Export CSV</button><button class="btn btn-green" onclick="openModal('modal-add-stock')">+ Add Stock</button></div></div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" placeholder="Search by name, ticker, sector, country..." id="watchlist-search" oninput="filterWatchlist()"></div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterByStatus('all',this)">All</button>
+    <button class="filter-tab" onclick="filterByStatus('watching',this)">👁 Watching</button>
+    <button class="filter-tab" onclick="filterByStatus('bought',this)">✅ Bought</button>
+    <button class="filter-tab" onclick="filterByStatus('avoided',this)">❌ Avoided</button>
+    <button class="filter-tab" onclick="filterByStatus('us',this)">🇺🇸 US</button>
+    <button class="filter-tab" onclick="filterByStatus('eu',this)">🇪🇺 Europe</button>
+    <button class="filter-tab" onclick="filterByStatus('asia',this)">🌏 Asia</button>
+    <button class="filter-tab" onclick="filterByStatus('other',this)">🌍 Other</button>
+  </div>
+  <!-- SECTOR FILTER -->
+  <div style="margin-bottom:12px"><span style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3)">Sector: </span><span id="sector-chips" style="display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:6px"></span></div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Stock</th><th>Exchange</th><th>Sector</th><th>Price</th><th>Target</th><th>Upside</th><th>Risk</th><th>Status</th><th>Reason</th><th>Actions</th></tr></thead><tbody id="watchlist-body"></tbody></table>
+  </div>
+</div>
+
+<!-- RESEARCH PAGE -->
+<div class="page" id="page-research">
+  <div class="topbar"><div class="page-title">Stock <span>Research</span></div><button class="btn btn-green" onclick="openModal('modal-new-research')">+ New Research</button></div>
+  <div class="research-card">
+    <div class="flex-between" style="margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div><div class="card-label">Currently Analyzing</div><div style="font-family:var(--sans);font-size:20px;font-weight:800" id="research-company-name">Apple Inc.</div><div class="text-sm">NASDAQ: AAPL · Technology · Large Cap</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge badge-gray">NASDAQ 🇺🇸</span><span class="badge badge-green">Large Cap</span><span class="badge badge-green">Low Risk</span></div>
+    </div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Business Model</div><textarea class="field-input" rows="2">iPhone + Services ecosystem. Revenue from hardware, App Store, Apple Music, iCloud.</textarea></div>
+      <div class="research-field"><div class="field-label">Why I Like It</div><textarea class="field-input" rows="2">Highest brand loyalty. Services growing 14% YoY. India expansion underway.</textarea></div>
+      <div class="research-field"><div class="field-label">Risks &amp; Concerns</div><textarea class="field-input" rows="2">China revenue ~18%. Antitrust pressure on App Store. Valuation stretched.</textarea></div>
+      <div class="research-field"><div class="field-label">Recent News</div><textarea class="field-input" rows="2">Apple Intelligence rollout driving upgrade cycle. Vision Pro sales slow but long-term bet.</textarea></div>
+    </div>
+    <div class="field-label" style="margin-top:4px">Key Financials</div>
+    <div class="grid4">
+      <div class="card" style="padding:12px"><div class="card-label">PE Ratio</div><div style="font-size:20px;font-weight:800">28.4x</div><div class="text-sm">Sector avg: 26x</div></div>
+      <div class="card" style="padding:12px"><div class="card-label">EPS</div><div style="font-size:20px;font-weight:800;color:var(--green)">$6.57</div><div class="text-sm">↑ 14% YoY</div></div>
+      <div class="card" style="padding:12px"><div class="card-label">ROE</div><div style="font-size:20px;font-weight:800">160%</div><div class="text-sm">Buyback driven ✓</div></div>
+      <div class="card" style="padding:12px"><div class="card-label">Div Yield</div><div style="font-size:20px;font-weight:800;color:var(--yellow)">0.5%</div><div class="text-sm">Buyback &gt; dividend</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="field-label">My Score (1–10)</div>
+    <div style="display:flex;gap:6px;margin-bottom:14px" id="score-btns"></div>
+    <div class="field-label">Final Decision</div>
+    <div class="decision-row"><button class="decision-btn buy" onclick="setDecision('buy')">✅ BUY</button><button class="decision-btn wait" onclick="setDecision('wait')">⏳ WAIT</button><button class="decision-btn avoid" onclick="setDecision('avoid')">❌ AVOID</button></div>
+    <div id="decision-note" class="text-sm" style="margin-top:10px">Set your decision above.</div>
+  </div>
+  <div class="section-header"><div class="section-title">Past Research</div></div>
+  <div class="grid2">
+    <div class="research-card" style="padding:14px"><div class="flex-between" style="margin-bottom:6px"><div><div style="font-weight:800">Microsoft (MSFT)</div><div class="text-sm">NASDAQ · Cloud / AI</div></div><span class="badge badge-green">BOUGHT</span></div><div class="text-sm" style="color:var(--text2);line-height:1.7">Azure + OpenAI partnership. Copilot driving enterprise upgrades.</div></div>
+    <div class="research-card" style="padding:14px"><div class="flex-between" style="margin-bottom:6px"><div><div style="font-weight:800">Alibaba (BABA)</div><div class="text-sm">NYSE · E-Commerce</div></div><span class="badge badge-yellow">WAITING</span></div><div class="text-sm" style="color:var(--text2);line-height:1.7">Cheap PE 8x but China regulatory risk. Watching cloud re-acceleration.</div></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO PAGE -->
+<div class="page" id="page-portfolio">
+  <div class="topbar"><div class="page-title">Portfolio <span>Tracker</span></div><div style="display:flex;gap:8px"><button class="btn btn-outline" onclick="exportCSV()">📤 Export CSV</button><button class="btn btn-green" onclick="openModal('modal-add-trade')">+ Log Trade</button></div></div>
+  <div class="grid4" style="margin-bottom:20px">
+    <div class="card"><div class="card-label">Invested</div><div class="card-value" id="port-invested">$0</div></div>
+    <div class="card"><div class="card-label">Current Value</div><div class="card-value green" id="port-value">$0</div></div>
+    <div class="card"><div class="card-label">Total P&amp;L</div><div class="card-value green" id="port-pnl">+$0</div><div class="card-change up" id="port-pnl-pct">+0%</div></div>
+    <div class="card"><div class="card-label">Holdings</div><div class="card-value" id="port-holdings">0</div><div class="card-change text-sm">Active positions</div></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('holdings',this)">📊 Holdings</button>
+    <button class="tab-btn" onclick="switchTab('trades',this)">📋 My Trades <span id="trade-count-badge" style="background:var(--blue-dim);color:var(--blue);padding:1px 6px;border-radius:8px;font-size:10px;margin-left:4px">0</span></button>
+  </div>
+  <div class="tab-content active" id="tab-holdings">
+    <div id="holdings-empty" style="text-align:center;padding:60px;color:var(--text3);font-size:13px">
+      No holdings yet.<br><span style="font-size:12px;margin-top:8px;display:block">Add a stock and mark it as "Bought" to see it here.</span>
+      <button class="btn btn-green" style="margin-top:20px" onclick="openModal('modal-add-stock')">+ Add Your First Stock</button>
+    </div>
+    <div class="card table-wrap" id="holdings-table-wrap" style="display:none">
+      <table><thead><tr><th>Stock</th><th>Exchange</th><th>Qty</th><th>Buy Price</th><th>Current</th><th>Invested</th><th>Value</th><th>P&amp;L ($)</th><th>P&amp;L (%)</th><th>Type</th><th>Exit Plan</th><th></th></tr></thead><tbody id="holdings-body"></tbody></table>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-trades">
+    <div class="flex-between" style="margin-bottom:14px">
+      <div style="display:flex;gap:6px">
+        <button class="filter-tab active" onclick="filterTrades('all',this)">All</button>
+        <button class="filter-tab" onclick="filterTrades('buy',this)">BUY</button>
+        <button class="filter-tab" onclick="filterTrades('sell',this)">SELL</button>
+      </div>
+      <button class="btn btn-green" onclick="openModal('modal-add-trade')" style="font-size:11px">+ Log Trade</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;"><div id="trades-list"></div></div>
+  </div>
+</div>
+
+<!-- JOURNAL PAGE -->
+<div class="page" id="page-mistakes">
+  <div class="topbar"><div><div class="page-title">Trade <span>Journal</span></div><div class="text-sm mt8">Reflect on every trade — good, bad, and ugly 📓</div></div><button class="btn btn-orange" onclick="openModal('modal-add-journal')" style="color:#000">+ New Entry</button></div>
+  <div class="grid4" style="margin-bottom:20px">
+    <div class="card" style="border-left:3px solid var(--red)"><div class="card-label">Entries</div><div class="card-value red" id="journal-count">0</div><div class="text-sm mt8">Total reflections</div></div>
+    <div class="card" style="border-left:3px solid var(--orange)"><div class="card-label">Sold Too Early</div><div class="card-value" style="font-size:20px;color:var(--orange)" id="sold-early-count">0</div><div class="text-sm mt8">Biggest regret</div></div>
+    <div class="card" style="border-left:3px solid var(--yellow)"><div class="card-label">Emotional Trades</div><div class="card-value yellow" id="emotional-count">0</div><div class="text-sm mt8">FOMO / panic driven</div></div>
+    <div class="card" style="border-left:3px solid var(--green)"><div class="card-label">Rules Created</div><div class="card-value green" id="rules-from-journal">0</div><div class="text-sm mt8">Each regret → 1 rule</div></div>
+  </div>
+  <div class="filter-tabs" style="margin-bottom:16px">
+    <button class="filter-tab active" onclick="filterJournal('all',this)">All Entries</button>
+    <button class="filter-tab" onclick="filterJournal('bought-regret',this)">😬 Shouldn't Bought</button>
+    <button class="filter-tab" onclick="filterJournal('sold-regret',this)">😤 Sold Too Early</button>
+    <button class="filter-tab" onclick="filterJournal('didnt-buy',this)">😔 Missed Entry</button>
+    <button class="filter-tab" onclick="filterJournal('held-too-long',this)">⏳ Held Too Long</button>
+    <button class="filter-tab" onclick="filterJournal('emotion',this)">🧠 Emotional</button>
+  </div>
+  <div id="journal-list"></div>
+</div>
+
+<!-- RULES PAGE -->
+<div class="page" id="page-rules">
+  <div class="topbar"><div><div class="page-title">My Investment <span>Rules</span></div><div class="text-sm mt8">Rules protect money. Emotions lose it.</div></div><button class="btn btn-green" onclick="openModal('modal-add-rule')">+ Add Rule</button></div>
+  <div class="card" style="margin-bottom:20px;padding:14px 18px;display:flex;gap:28px;flex-wrap:wrap;align-items:center">
+    <div><div class="card-label">Total Rules</div><div style="font-size:22px;font-weight:800;color:var(--green)" id="rules-total">10</div></div>
+    <div><div class="card-label">Broken This Month</div><div style="font-size:22px;font-weight:800;color:var(--red)" id="rules-broken">1</div></div>
+    <div><div class="card-label">Kept This Month</div><div style="font-size:22px;font-weight:800;color:var(--green)" id="rules-kept">9</div></div>
+    <div style="margin-left:auto;font-size:11px;color:var(--text3);max-width:260px">⚠️ Check these BEFORE every trade.</div>
+  </div>
+  <div id="rules-list"></div>
+</div>
+
+</div><!-- end main -->
+
+<!-- ═══ PRICE ALERTS PAGE ═══ -->
+<div class="page" id="page-alerts" style="display:none;padding:28px 32px;max-width:1200px">
+  <div class="topbar"><div><div class="page-title">Price <span>Alerts</span></div><div class="text-sm mt8">Get notified when simulated prices hit your targets 🔔</div></div><button class="btn btn-green" onclick="openModal('modal-add-alert')">+ Add Alert</button></div>
+  <div class="card" style="margin-bottom:20px;padding:14px 18px;display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+    <div><div class="card-label">Active</div><div style="font-size:22px;font-weight:800;color:var(--blue)" id="alert-active-c">0</div></div>
+    <div><div class="card-label">Triggered</div><div style="font-size:22px;font-weight:800;color:var(--green)" id="alert-trig-c">0</div></div>
+    <div style="margin-left:auto"><button class="btn btn-outline" onclick="simulatePrices()">⚡ Simulate Price Move</button></div>
+  </div>
+  <div id="alerts-list"><div style="text-align:center;padding:40px;color:var(--text3)">No alerts yet. Click "+ Add Alert" to set a price target.</div></div>
+</div>
+
+<!-- ═══ P&L CALCULATOR PAGE ═══ -->
+<div class="page" id="page-pnlcalc" style="display:none;padding:28px 32px;max-width:1200px">
+  <div class="topbar"><div><div class="page-title">P&L <span>Calculator</span></div><div class="text-sm mt8">Enter a sell price to see realized gain / loss</div></div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label" style="margin-bottom:14px">Trade Details</div>
+      <div class="research-field"><div class="field-label">Ticker</div><input class="field-input" id="pc-ticker" placeholder="AAPL" oninput="calcPnl()"></div>
+      <div class="research-field"><div class="field-label">Shares</div><input class="field-input" type="number" id="pc-qty" placeholder="e.g. 10" oninput="calcPnl()"></div>
+      <div class="research-field"><div class="field-label">Buy Price / share</div><input class="field-input" type="number" id="pc-buy" placeholder="e.g. 150.00" oninput="calcPnl()"></div>
+      <div class="research-field"><div class="field-label">Sell Price / share</div><input class="field-input" type="number" id="pc-sell" placeholder="e.g. 185.00" oninput="calcPnl()"></div>
+      <div class="research-field"><div class="field-label">Brokerage Fee (optional)</div><input class="field-input" type="number" id="pc-fee" placeholder="0" value="0" oninput="calcPnl()"></div>
+    </div>
+    <div class="card" id="pc-result-card">
+      <div class="card-label" style="margin-bottom:14px">Results</div>
+      <div id="pc-result" style="color:var(--text3);font-size:12px;text-align:center;padding:30px 0">Enter details on the left to calculate</div>
+    </div>
+  </div>
+  <div class="section-header" style="margin-top:24px"><div class="section-title">Quick-fill from Portfolio</div></div>
+  <div class="card" style="padding:0;overflow:hidden"><div id="pc-holdings"></div></div>
+</div>
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-stock">
+  <div class="modal">
+    <div class="modal-title">Add Stock <button class="modal-close" onclick="closeModal('modal-add-stock')">✕</button></div>
+    <div class="research-field"><div class="field-label">Stock Name</div><input class="field-input" id="new-stock-name" placeholder="e.g. Amazon, LVMH, Sony..."></div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Ticker</div><input class="field-input" id="new-stock-ticker" placeholder="AMZN / AIR.PA"></div>
+      <div class="research-field"><div class="field-label">Exchange</div><select class="field-input" id="new-stock-exchange"><option>NASDAQ 🇺🇸</option><option>NYSE 🇺🇸</option><option>LSE 🇬🇧</option><option>Euronext 🇪🇺</option><option>Xetra 🇩🇪</option><option>TSX 🇨🇦</option><option>ASX 🇦🇺</option><option>TSE 🇯🇵</option><option>HKEX 🇭🇰</option><option>KRX 🇰🇷</option><option>SGX 🇸🇬</option><option>Other 🌍</option></select></div>
+      <div class="research-field"><div class="field-label">Current Price</div><input class="field-input" id="new-stock-price" placeholder="e.g. $185 or €120"></div>
+      <div class="research-field"><div class="field-label">Target Price</div><input class="field-input" id="new-stock-target" placeholder="Your target"></div>
+      <div class="research-field"><div class="field-label">Sector</div><input class="field-input" id="new-stock-sector" placeholder="Tech / Finance / Healthcare..."></div>
+      <div class="research-field"><div class="field-label">Risk Level</div><select class="field-input" id="new-stock-risk"><option>Low</option><option>Medium</option><option>High</option></select></div>
+    </div>
+    <div class="research-field"><div class="field-label">Status</div>
+      <select class="field-input" id="new-stock-status" onchange="togglePortfolioFields()">
+        <option value="Watching">👁 Watching Only</option>
+        <option value="Bought">✅ I Own This — Add to Portfolio</option>
+        <option value="Avoided">❌ Avoided</option>
+      </select>
+    </div>
+    <div id="portfolio-fields" style="display:none">
+      <div style="background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--green)">✅ This stock will appear in your Portfolio under Holdings.</div>
+      <div class="grid2">
+        <div class="research-field"><div class="field-label">Quantity Owned</div><input class="field-input" type="number" id="new-stock-qty" placeholder="e.g. 10" min="1"></div>
+        <div class="research-field"><div class="field-label">Buy Price (per share)</div><input class="field-input" id="new-stock-buy-price" placeholder="e.g. 150.00"></div>
+        <div class="research-field"><div class="field-label">Holding Type</div><select class="field-input" id="new-stock-hold-type"><option value="long">Long Term</option><option value="short">Short Term</option></select></div>
+        <div class="research-field"><div class="field-label">Exit Plan / Stop Loss</div><input class="field-input" id="new-stock-exit" placeholder="e.g. Hold 3 yrs / SL $140"></div>
+      </div>
+    </div>
+    <div class="research-field"><div class="field-label">Reason to Watch</div><textarea class="field-input" id="new-stock-reason" rows="2" placeholder="Why are you interested?"></textarea></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="addStockToWatchlist()">Add Stock ✓</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-trade">
+  <div class="modal">
+    <div class="modal-title">Log a Trade <button class="modal-close" onclick="closeModal('modal-add-trade')">✕</button></div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Stock Name</div><input class="field-input" id="t-stock" placeholder="e.g. Apple"></div>
+      <div class="research-field"><div class="field-label">Ticker</div><input class="field-input" id="t-ticker" placeholder="AAPL"></div>
+      <div class="research-field"><div class="field-label">Action</div><select class="field-input" id="t-action"><option value="buy">BUY</option><option value="sell">SELL</option></select></div>
+      <div class="research-field"><div class="field-label">Exchange</div><select class="field-input" id="t-exchange"><option>NASDAQ 🇺🇸</option><option>NYSE 🇺🇸</option><option>LSE 🇬🇧</option><option>Euronext 🇪🇺</option><option>Xetra 🇩🇪</option><option>TSX 🇨🇦</option><option>ASX 🇦🇺</option><option>TSE 🇯🇵</option><option>HKEX 🇭🇰</option><option>Other 🌍</option></select></div>
+      <div class="research-field"><div class="field-label">Quantity</div><input class="field-input" type="number" id="t-qty" placeholder="0" min="1" oninput="calcTradeTotal()"></div>
+      <div class="research-field"><div class="field-label">Price per Share</div><input class="field-input" id="t-price" placeholder="e.g. 185.50" oninput="calcTradeTotal()"></div>
+      <div class="research-field"><div class="field-label">Date</div><input class="field-input" type="date" id="t-date"></div>
+      <div class="research-field"><div class="field-label">Holding Type</div><select class="field-input" id="t-type"><option value="long">Long Term</option><option value="short">Short Term</option></select></div>
+    </div>
+    <div class="research-field"><div class="field-label">Total Value</div><div style="font-family:var(--sans);font-size:20px;font-weight:800;color:var(--green);padding:8px 0" id="t-total">$0.00</div></div>
+    <div class="research-field"><div class="field-label">Exit Plan / Stop Loss</div><input class="field-input" id="t-exit" placeholder="e.g. Hold 2 years / SL at $160"></div>
+    <div class="research-field"><div class="field-label">Notes (optional)</div><textarea class="field-input" id="t-notes" rows="2" placeholder="Why did you make this trade?"></textarea></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center;margin-top:4px" onclick="addTrade()">Save Trade ✓</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-journal">
+  <div class="modal">
+    <div class="modal-title">New Journal Entry <button class="modal-close" onclick="closeModal('modal-add-journal')">✕</button></div>
+    <div class="modal-section" style="border-top:none;margin-top:0;padding-top:0">Trade Details</div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Stock / Ticker</div><input class="field-input" id="j-stock" placeholder="e.g. TSLA, AAPL"></div>
+      <div class="research-field"><div class="field-label">Entry Type</div><select class="field-input" id="j-type" onchange="updateJournalForm()"><option value="bought-regret">😬 Shouldn't Have Bought</option><option value="sold-regret">😤 Sold Too Early/Late</option><option value="didnt-buy">😔 Missed the Entry</option><option value="held-too-long">⏳ Held Too Long</option><option value="emotion">🧠 Emotional Trade</option></select></div>
+    </div>
+    <div id="j-price-fields" class="grid2">
+      <div class="research-field"><div class="field-label">Buy Price</div><input class="field-input" id="j-buy-price" placeholder="e.g. 150.00" oninput="calcJournalPnl()"></div>
+      <div class="research-field"><div class="field-label" id="j-sell-label">Sell / Current Price</div><input class="field-input" id="j-sell-price" placeholder="e.g. 120.00" oninput="calcJournalPnl()"></div>
+    </div>
+    <div id="j-pnl-preview" style="display:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:14px"></div>
+    <div class="research-field"><div class="field-label">Emotion / Trigger</div><select class="field-input" id="j-emotion"><option value="none">— No specific emotion</option><option value="fomo">😰 FOMO</option><option value="panic">😱 Panic</option><option value="greed">🤑 Greed</option><option value="overconfidence">😤 Overconfidence</option><option value="impatience">⏩ Impatience</option></select></div>
+    <div class="modal-section">Reflection</div>
+    <div class="research-field"><div class="field-label" id="j-what-label">What Happened?</div><textarea class="field-input" id="j-what" rows="2" placeholder="Describe the trade..."></textarea></div>
+    <div class="research-field"><div class="field-label">Lesson Learned</div><textarea class="field-input" id="j-lesson" rows="2" placeholder="What will you do differently?"></textarea></div>
+    <div class="research-field"><div class="field-label">Rule for Next Time</div><input class="field-input" id="j-rule" placeholder="Write a rule that prevents repeating this..."></div>
+    <button class="btn btn-orange" style="width:100%;justify-content:center;margin-top:4px;color:#000" onclick="addJournalEntry()">Save Entry ✓</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-rule">
+  <div class="modal">
+    <div class="modal-title">Add New Rule <button class="modal-close" onclick="closeModal('modal-add-rule')">✕</button></div>
+    <div class="research-field"><div class="field-label">Rule</div><input class="field-input" id="new-rule-text" placeholder="e.g. Never buy during panic..."></div>
+    <div class="research-field"><div class="field-label">Why This Rule Exists</div><textarea class="field-input" id="new-rule-why" rows="2" placeholder="What experience created this rule?"></textarea></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="addRule()">Add Rule ✓</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-new-research">
+  <div class="modal">
+    <div class="modal-title">New Stock Research <button class="modal-close" onclick="closeModal('modal-new-research')">✕</button></div>
+    <div class="research-field"><div class="field-label">Company Name</div><input class="field-input" id="new-research-name" placeholder="e.g. Amazon, LVMH, Toyota..."></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="startResearch()">Start Research →</button>
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="modal-overlay" id="modal-notes">
+  <div class="modal">
+    <div class="modal-title">📝 Stock Notes <button class="modal-close" onclick="closeModal('modal-notes')">✕</button></div>
+    <div id="notes-ticker" style="font-size:18px;font-weight:800;color:var(--green);margin-bottom:4px">—</div>
+    <div id="notes-name" style="font-size:11px;color:var(--text3);margin-bottom:14px">—</div>
+    <div class="research-field"><div class="field-label">Personal Notes</div><textarea class="notes-ta" id="notes-text" placeholder="Your thesis, reminders, red flags..."></textarea></div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="saveNote()">Save Notes ✓</button>
+  </div>
+</div>
+
+<!-- QUICK ADD TO PORTFOLIO MODAL -->
+<div class="modal-overlay" id="modal-qadd">
+  <div class="modal">
+    <div class="modal-title">Add to Portfolio <button class="modal-close" onclick="closeModal('modal-qadd')">✕</button></div>
+    <div id="qadd-name" style="font-size:15px;font-weight:800;color:var(--green);margin-bottom:14px">—</div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Quantity</div><input class="field-input" type="number" id="qadd-qty" placeholder="e.g. 10" min="1"></div>
+      <div class="research-field"><div class="field-label">Buy Price / share</div><input class="field-input" type="number" id="qadd-price" placeholder="e.g. 185.00"></div>
+      <div class="research-field"><div class="field-label">Holding Type</div><select class="field-input" id="qadd-hold"><option value="long">Long Term</option><option value="short">Short Term</option></select></div>
+      <div class="research-field"><div class="field-label">Exit Plan</div><input class="field-input" id="qadd-exit" placeholder="e.g. Hold 3 yrs"></div>
+    </div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="confirmQadd()">Add to Portfolio ✓</button>
+  </div>
+</div>
+
+<!-- ADD ALERT MODAL -->
+<div class="modal-overlay" id="modal-add-alert">
+  <div class="modal">
+    <div class="modal-title">🔔 Add Price Alert <button class="modal-close" onclick="closeModal('modal-add-alert')">✕</button></div>
+    <div class="research-field"><div class="field-label">Stock Name</div><input class="field-input" id="al-name" placeholder="e.g. Apple"></div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Ticker</div><input class="field-input" id="al-ticker" placeholder="AAPL"></div>
+      <div class="research-field"><div class="field-label">Current Price ($)</div><input class="field-input" type="number" id="al-cur" placeholder="e.g. 214.00"></div>
+    </div>
+    <div class="grid2">
+      <div class="research-field"><div class="field-label">Alert Direction</div><select class="field-input" id="al-dir"><option value="above">↑ Price goes ABOVE</option><option value="below">↓ Price drops BELOW</option></select></div>
+      <div class="research-field"><div class="field-label">Target Price ($)</div><input class="field-input" type="number" id="al-target" placeholder="e.g. 230.00"></div>
+    </div>
+    <button class="btn btn-green" style="width:100%;justify-content:center" onclick="addAlert()">Set Alert 🔔</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const S={
+  watchlist:[
+    {name:'Apple Inc.',ticker:'AAPL',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Technology',price:'$214',target:'$240',upside:'+12.1%',udir:'up',risk:'Low',status:'Watching',reason:'Services growth + ecosystem moat',qty:0,buyPrice:0,holdType:'long',exit:'',id:1},
+    {name:'Microsoft',ticker:'MSFT',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Cloud / AI',price:'$421',target:'$480',upside:'+14%',udir:'up',risk:'Low',status:'Watching',reason:'Azure + OpenAI partnership',qty:0,buyPrice:0,holdType:'long',exit:'',id:2},
+    {name:'NVIDIA',ticker:'NVDA',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Semiconductors',price:'$1,094',target:'$1,400',upside:'+28%',udir:'up',risk:'High',status:'Watching',reason:'AI data center demand',qty:0,buyPrice:0,holdType:'long',exit:'',id:3},
+    {name:'Amazon',ticker:'AMZN',exchange:'NASDAQ 🇺🇸',region:'us',sector:'E-Commerce / Cloud',price:'$185',target:'$220',upside:'+18.9%',udir:'up',risk:'Medium',status:'Watching',reason:'AWS profitability surge',qty:0,buyPrice:0,holdType:'long',exit:'',id:4},
+    {name:'Alphabet (Google)',ticker:'GOOGL',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Advertising / AI',price:'$178',target:'$210',upside:'+18%',udir:'up',risk:'Low',status:'Watching',reason:'Search moat + Gemini AI',qty:0,buyPrice:0,holdType:'long',exit:'',id:5},
+    {name:'Meta Platforms',ticker:'META',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Social Media',price:'$527',target:'$600',upside:'+13.8%',udir:'up',risk:'Medium',status:'Watching',reason:'AI ads + Llama growth',qty:0,buyPrice:0,holdType:'long',exit:'',id:6},
+    {name:'Tesla',ticker:'TSLA',exchange:'NASDAQ 🇺🇸',region:'us',sector:'EV / Energy',price:'$182',target:'$200',upside:'+9.9%',udir:'up',risk:'High',status:'Watching',reason:'FSD + energy storage',qty:0,buyPrice:0,holdType:'long',exit:'',id:7},
+    {name:'Berkshire Hathaway',ticker:'BRK.B',exchange:'NYSE 🇺🇸',region:'us',sector:'Conglomerate',price:'$407',target:'$450',upside:'+10.6%',udir:'up',risk:'Low',status:'Watching',reason:'Buffett value picks',qty:0,buyPrice:0,holdType:'long',exit:'',id:8},
+    {name:'JPMorgan Chase',ticker:'JPM',exchange:'NYSE 🇺🇸',region:'us',sector:'Banking',price:'$198',target:'$225',upside:'+13.6%',udir:'up',risk:'Low',status:'Watching',reason:'Best US bank, rate tailwinds',qty:0,buyPrice:0,holdType:'long',exit:'',id:9},
+    {name:'Visa',ticker:'V',exchange:'NYSE 🇺🇸',region:'us',sector:'Fintech / Payments',price:'$276',target:'$320',upside:'+15.9%',udir:'up',risk:'Low',status:'Watching',reason:'Cashless economy megatrend',qty:0,buyPrice:0,holdType:'long',exit:'',id:10},
+    {name:'Johnson & Johnson',ticker:'JNJ',exchange:'NYSE 🇺🇸',region:'us',sector:'Healthcare',price:'$147',target:'$165',upside:'+12.2%',udir:'up',risk:'Low',status:'Watching',reason:'Defensive dividend payer',qty:0,buyPrice:0,holdType:'long',exit:'',id:11},
+    {name:'UnitedHealth Group',ticker:'UNH',exchange:'NYSE 🇺🇸',region:'us',sector:'Health Insurance',price:'$492',target:'$560',upside:'+13.8%',udir:'up',risk:'Medium',status:'Watching',reason:'Largest US health insurer',qty:0,buyPrice:0,holdType:'long',exit:'',id:12},
+    {name:'Exxon Mobil',ticker:'XOM',exchange:'NYSE 🇺🇸',region:'us',sector:'Energy / Oil',price:'$113',target:'$130',upside:'+15%',udir:'up',risk:'Medium',status:'Watching',reason:'Dividend + Permian growth',qty:0,buyPrice:0,holdType:'long',exit:'',id:13},
+    {name:'Procter & Gamble',ticker:'PG',exchange:'NYSE 🇺🇸',region:'us',sector:'Consumer Staples',price:'$162',target:'$180',upside:'+11.1%',udir:'up',risk:'Low',status:'Watching',reason:'Recession-proof brands',qty:0,buyPrice:0,holdType:'long',exit:'',id:14},
+    {name:'Netflix',ticker:'NFLX',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Streaming',price:'$680',target:'$780',upside:'+14.7%',udir:'up',risk:'Medium',status:'Watching',reason:'Ad tier + password crackdown working',qty:0,buyPrice:0,holdType:'long',exit:'',id:15},
+    {name:'Salesforce',ticker:'CRM',exchange:'NYSE 🇺🇸',region:'us',sector:'Enterprise SaaS',price:'$278',target:'$320',upside:'+15.1%',udir:'up',risk:'Medium',status:'Watching',reason:'AgentForce AI integration',qty:0,buyPrice:0,holdType:'long',exit:'',id:16},
+    {name:'Costco',ticker:'COST',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Retail',price:'$812',target:'$900',upside:'+10.8%',udir:'up',risk:'Low',status:'Watching',reason:'Membership loyalty moat',qty:0,buyPrice:0,holdType:'long',exit:'',id:17},
+    {name:'Walt Disney',ticker:'DIS',exchange:'NYSE 🇺🇸',region:'us',sector:'Entertainment',price:'$98',target:'$120',upside:'+22.4%',udir:'up',risk:'Medium',status:'Watching',reason:'Streaming profitability turning corner',qty:0,buyPrice:0,holdType:'long',exit:'',id:18},
+    {name:'PayPal',ticker:'PYPL',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Fintech',price:'$62',target:'$85',upside:'+37.1%',udir:'up',risk:'High',status:'Watching',reason:'Deeply undervalued vs peers',qty:0,buyPrice:0,holdType:'long',exit:'',id:19},
+    {name:'Palantir',ticker:'PLTR',exchange:'NYSE 🇺🇸',region:'us',sector:'AI / Defense',price:'$24',target:'$30',upside:'+25%',udir:'up',risk:'High',status:'Watching',reason:'Government AI contracts',qty:0,buyPrice:0,holdType:'long',exit:'',id:20},
+    {name:'Broadcom',ticker:'AVGO',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Semiconductors',price:'$1,380',target:'$1,600',upside:'+15.9%',udir:'up',risk:'Medium',status:'Watching',reason:'Custom AI chips for Google + Meta',qty:0,buyPrice:0,holdType:'long',exit:'',id:21},
+    {name:'ARM Holdings',ticker:'ARM',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Chip Architecture',price:'$128',target:'$160',upside:'+25%',udir:'up',risk:'High',status:'Watching',reason:'Every smartphone uses ARM cores',qty:0,buyPrice:0,holdType:'long',exit:'',id:22},
+    {name:'Intuitive Surgical',ticker:'ISRG',exchange:'NASDAQ 🇺🇸',region:'us',sector:'Medical Devices',price:'$440',target:'$510',upside:'+15.9%',udir:'up',risk:'Low',status:'Watching',reason:'Da Vinci surgical robot monopoly',qty:0,buyPrice:0,holdType:'long',exit:'',id:23},
+    {name:'Block Inc.',ticker:'SQ',exchange:'NYSE 🇺🇸',region:'us',sector:'Fintech',price:'$63',target:'$90',upside:'+42.9%',udir:'up',risk:'High',status:'Watching',reason:'Cash App + Bitcoin integration',qty:0,buyPrice:0,holdType:'long',exit:'',id:24},
+    {name:'Spotify',ticker:'SPOT',exchange:'NYSE 🇺🇸',region:'eu',sector:'Music Streaming',price:'$350',target:'$420',upside:'+20%',udir:'up',risk:'Medium',status:'Watching',reason:'Podcast + audiobooks diversification',qty:0,buyPrice:0,holdType:'long',exit:'',id:25},
+    {name:'LVMH',ticker:'MC.PA',exchange:'Euronext 🇪🇺',region:'eu',sector:'Luxury',price:'€780',target:'€900',upside:'+15.4%',udir:'up',risk:'Low',status:'Watching',reason:'Premium brands with pricing power',qty:0,buyPrice:0,holdType:'long',exit:'',id:26},
+    {name:'ASML Holding',ticker:'ASML',exchange:'Euronext 🇪🇺',region:'eu',sector:'Semiconductors',price:'€830',target:'€1,000',upside:'+20.5%',udir:'up',risk:'Medium',status:'Watching',reason:'Only maker of EUV machines — monopoly',qty:0,buyPrice:0,holdType:'long',exit:'',id:27},
+    {name:'Nestle',ticker:'NESN',exchange:'Euronext 🇪🇺',region:'eu',sector:'Consumer Staples',price:'CHF 95',target:'CHF 110',upside:'+15.8%',udir:'up',risk:'Low',status:'Watching',reason:'Global food + beverage giant',qty:0,buyPrice:0,holdType:'long',exit:'',id:28},
+    {name:'SAP SE',ticker:'SAP',exchange:'Xetra 🇩🇪',region:'eu',sector:'Enterprise Software',price:'€185',target:'€210',upside:'+13.5%',udir:'up',risk:'Low',status:'Watching',reason:'Cloud transition accelerating',qty:0,buyPrice:0,holdType:'long',exit:'',id:29},
+    {name:'Siemens',ticker:'SIE',exchange:'Xetra 🇩🇪',region:'eu',sector:'Industrial / Automation',price:'€170',target:'€200',upside:'+17.6%',udir:'up',risk:'Medium',status:'Watching',reason:'Industrial automation megatrend',qty:0,buyPrice:0,holdType:'long',exit:'',id:30},
+    {name:'HSBC Holdings',ticker:'HSBA',exchange:'LSE 🇬🇧',region:'eu',sector:'Banking',price:'£6.90',target:'£8.00',upside:'+15.9%',udir:'up',risk:'Medium',status:'Watching',reason:'Asia-focused banking pivot',qty:0,buyPrice:0,holdType:'long',exit:'',id:31},
+    {name:'Shell plc',ticker:'SHEL',exchange:'LSE 🇬🇧',region:'eu',sector:'Energy',price:'£27',target:'£32',upside:'+18.5%',udir:'up',risk:'Medium',status:'Watching',reason:'LNG expansion + high dividend',qty:0,buyPrice:0,holdType:'long',exit:'',id:32},
+    {name:'AstraZeneca',ticker:'AZN',exchange:'LSE 🇬🇧',region:'eu',sector:'Pharma',price:'£116',target:'£135',upside:'+16.4%',udir:'up',risk:'Low',status:'Watching',reason:'Oncology pipeline world-class',qty:0,buyPrice:0,holdType:'long',exit:'',id:33},
+    {name:'Airbus',ticker:'AIR.PA',exchange:'Euronext 🇪🇺',region:'eu',sector:'Aerospace',price:'€160',target:'€185',upside:'+15.6%',udir:'up',risk:'Medium',status:'Watching',reason:'Duopoly with Boeing; 14yr order backlog',qty:0,buyPrice:0,holdType:'long',exit:'',id:34},
+    {name:'Novo Nordisk',ticker:'NVO',exchange:'NYSE 🇺🇸',region:'eu',sector:'Pharma / Biotech',price:'$110',target:'$140',upside:'+27.3%',udir:'up',risk:'Medium',status:'Watching',reason:'Ozempic / Wegovy obesity drugs',qty:0,buyPrice:0,holdType:'long',exit:'',id:35},
+    {name:'Toyota Motor',ticker:'7203.T',exchange:'TSE 🇯🇵',region:'asia',sector:'Automotive',price:'¥2,950',target:'¥3,500',upside:'+18.6%',udir:'up',risk:'Low',status:'Watching',reason:'Hybrid dominance + Lexus luxury',qty:0,buyPrice:0,holdType:'long',exit:'',id:36},
+    {name:'Sony Group',ticker:'6758.T',exchange:'TSE 🇯🇵',region:'asia',sector:'Consumer Electronics',price:'¥13,200',target:'¥16,000',upside:'+21.2%',udir:'up',risk:'Medium',status:'Watching',reason:'Gaming + music + image sensors',qty:0,buyPrice:0,holdType:'long',exit:'',id:37},
+    {name:'SoftBank Group',ticker:'9984.T',exchange:'TSE 🇯🇵',region:'asia',sector:'Tech Conglomerate',price:'¥8,400',target:'¥10,000',upside:'+19%',udir:'up',risk:'High',status:'Watching',reason:'ARM Holdings stake + AI fund',qty:0,buyPrice:0,holdType:'long',exit:'',id:38},
+    {name:'Tencent Holdings',ticker:'0700.HK',exchange:'HKEX 🇭🇰',region:'asia',sector:'Tech / Gaming',price:'HK$380',target:'HK$460',upside:'+21%',udir:'up',risk:'High',status:'Watching',reason:'WeChat + gaming + fintech',qty:0,buyPrice:0,holdType:'long',exit:'',id:39},
+    {name:'Alibaba Group',ticker:'BABA',exchange:'NYSE 🇺🇸',region:'asia',sector:'E-Commerce / Cloud',price:'$78',target:'$100',upside:'+28.2%',udir:'up',risk:'High',status:'Watching',reason:'Cheap PE 8x, cloud re-accelerating',qty:0,buyPrice:0,holdType:'long',exit:'',id:40},
+    {name:'Samsung Electronics',ticker:'005930.KS',exchange:'KRX 🇰🇷',region:'asia',sector:'Semiconductors',price:'KRW 71,000',target:'KRW 85,000',upside:'+19.7%',udir:'up',risk:'Medium',status:'Watching',reason:'DRAM + HBM memory demand',qty:0,buyPrice:0,holdType:'long',exit:'',id:41},
+    {name:'Taiwan Semiconductor',ticker:'TSM',exchange:'NYSE 🇺🇸',region:'asia',sector:'Semiconductors',price:'$165',target:'$200',upside:'+21.2%',udir:'up',risk:'High',status:'Watching',reason:'Manufactures NVIDIA + Apple chips',qty:0,buyPrice:0,holdType:'long',exit:'',id:42},
+    {name:'Meituan',ticker:'3690.HK',exchange:'HKEX 🇭🇰',region:'asia',sector:'Food Delivery',price:'HK$118',target:'HK$150',upside:'+27.1%',udir:'up',risk:'High',status:'Watching',reason:'China food delivery dominant player',qty:0,buyPrice:0,holdType:'long',exit:'',id:43},
+    {name:'Sea Limited',ticker:'SE',exchange:'NYSE 🇺🇸',region:'asia',sector:'Gaming / E-Commerce',price:'$48',target:'$70',upside:'+45.8%',udir:'up',risk:'High',status:'Watching',reason:'Southeast Asia internet leader',qty:0,buyPrice:0,holdType:'long',exit:'',id:44},
+    {name:'Grab Holdings',ticker:'GRAB',exchange:'NASDAQ 🇺🇸',region:'asia',sector:'Super App / Delivery',price:'$3.80',target:'$5.50',upside:'+44.7%',udir:'up',risk:'High',status:'Watching',reason:'SE Asia ride + food + payments',qty:0,buyPrice:0,holdType:'long',exit:'',id:45},
+    {name:'Shopify',ticker:'SHOP',exchange:'NYSE 🇺🇸',region:'other',sector:'E-Commerce SaaS',price:'$74',target:'$95',upside:'+28.4%',udir:'up',risk:'High',status:'Watching',reason:'Canadian e-commerce infrastructure',qty:0,buyPrice:0,holdType:'long',exit:'',id:46},
+    {name:'Nubank',ticker:'NU',exchange:'NYSE 🇺🇸',region:'other',sector:'Fintech / Banking',price:'$11',target:'$16',upside:'+45.5%',udir:'up',risk:'High',status:'Watching',reason:'Latin America digital bank, 90M+ customers',qty:0,buyPrice:0,holdType:'long',exit:'',id:47},
+    {name:'MercadoLibre',ticker:'MELI',exchange:'NASDAQ 🇺🇸',region:'other',sector:'E-Commerce / Fintech',price:'$1,920',target:'$2,400',upside:'+25%',udir:'up',risk:'High',status:'Watching',reason:'Amazon + PayPal of Latin America',qty:0,buyPrice:0,holdType:'long',exit:'',id:48},
+    {name:'Rio Tinto',ticker:'RIO',exchange:'NYSE 🇺🇸',region:'other',sector:'Mining / Commodities',price:'$68',target:'$82',upside:'+20.6%',udir:'up',risk:'Medium',status:'Watching',reason:'Copper + lithium for EV megatrend',qty:0,buyPrice:0,holdType:'long',exit:'',id:49},
+    {name:'HDFC Bank ADR',ticker:'HDB',exchange:'NYSE 🇺🇸',region:'asia',sector:'Banking',price:'$60',target:'$75',upside:'+25%',udir:'up',risk:'Medium',status:'Watching',reason:'India growth story via ADR',qty:0,buyPrice:0,holdType:'long',exit:'',id:50},
+  ],
+  trades:[],journal:[],
+  rules:[
+    {text:'Never buy without doing research first',sub:'Minimum: check PE, revenue, why I like it, what could go wrong.',kept:null},
+    {text:'Never put more than 15% in one stock',sub:'Diversification prevents one bad pick from destroying everything.',kept:null},
+    {text:'Always know why I am buying BEFORE buying',sub:"Write it in Research. If I can't explain in 2 sentences, I don't understand it.",kept:null},
+    {text:"Never invest money I can't afford to lose for 3+ years",sub:'Emergency fund must be separate.',kept:null},
+    {text:'Ignore tips from social media, YouTube, or friends',sub:"They don't know your goals or risk tolerance.",kept:null},
+    {text:'Set stop loss for every short-term trade before entering',sub:'Default: 7-8% below buy price.',kept:null},
+    {text:'Emotions are not a strategy',sub:'FOMO is not a buy signal. Fear is not a sell signal.',kept:null},
+    {text:'Buy quality companies, not cheap prices',sub:'A $5 stock of a bad company is still expensive.',kept:null},
+    {text:'Review portfolio monthly, not daily',sub:'Daily checking leads to emotional decisions.',kept:null},
+    {text:'Log every trade in the Trade Journal',sub:'Pain is the best teacher — but only if you write it down.',kept:'broke'},
+  ],
+  lessons:{
+    mod1:{label:'Level 1 · Foundations',title:'📚 Stock Market Basics',color:'green',lessons:[
+      {text:'What is a Stock? How ownership works',time:'10 min',done:true},
+      {text:'NYSE vs NASDAQ — US exchanges explained',time:'8 min',done:true},
+      {text:'Market Cap: Large, Mid, Small Cap',time:'12 min',done:true},
+      {text:'What is an IPO? How to apply',time:'15 min',done:true},
+      {text:'Dividends — passive income from stocks',time:'10 min',done:true},
+    ]},
+    mod2:{label:'Level 2 · Fundamental Analysis',title:'📊 Reading Financials',color:'yellow',lessons:[
+      {text:'PE Ratio — Is the stock cheap or expensive?',time:'15 min',done:true},
+      {text:'EPS (Earnings Per Share)',time:'12 min',done:true},
+      {text:'Revenue vs Profit — what to actually check',time:'10 min',done:true},
+      {text:'Debt Analysis — good debt vs bad debt',time:'18 min',done:false},
+      {text:'ROE & ROCE — how efficiently a company earns',time:'20 min',done:false},
+    ]},
+    mod3:{label:'Level 3 · Risk Management',title:'🛡️ Protecting Your Money',color:'red',lessons:[
+      {text:'Stop Loss — the only rule that saves you',time:'12 min',done:true},
+      {text:'Diversification — don\'t put eggs in one basket',time:'15 min',done:false},
+      {text:'Long-term vs Short-term Investing',time:'20 min',done:false},
+      {text:'Position Sizing — how much money per stock',time:'18 min',done:false},
+      {text:'Emotional Traps: FOMO, Panic, Greed',time:'25 min',done:false},
+    ]},
+    mod4:{label:'Bonus · Advanced',title:'🚀 Going Deeper',color:'text3',lessons:[
+      {text:'Technical Analysis — Charts & Patterns',time:'30 min',done:false},
+      {text:'Currency Risk in International Investing',time:'15 min',done:false},
+      {text:'ETFs & Index Funds for Global Exposure',time:'20 min',done:false},
+      {text:'Sectoral Analysis — which sector to bet on',time:'25 min',done:false},
+      {text:'Reading Annual Reports',time:'30 min',done:false},
+      {text:'Valuation Methods: DCF, Book Value',time:'35 min',done:false},
+    ]}
+  },
+  openModules:{mod1:true,mod2:true,mod3:true,mod4:false},
+  currentJournalFilter:'all',currentTradeFilter:'all',idCounter:100
+};
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+  if(id==='portfolio'){renderPortfolio();renderTrades(S.currentTradeFilter);}
+  if(id==='home'){renderHomePreview();updatePortfolioSummary();}
+}
+function switchTab(id,el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function togglePortfolioFields(){document.getElementById('portfolio-fields').style.display=document.getElementById('new-stock-status').value==='Bought'?'block':'none';}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=(type==='success'?'✅ ':'❌ ')+msg;t.className='toast '+type+' show';setTimeout(()=>t.classList.remove('show'),3200);}
+
+function buildTicker(){
+  const stocks=[{n:'AAPL',p:'$214',c:'+1.1%',pos:true},{n:'MSFT',p:'$421',c:'+0.7%',pos:true},{n:'NVDA',p:'$1,094',c:'+3.2%',pos:true},{n:'TSLA',p:'$182',c:'-2.3%',pos:false},{n:'AMZN',p:'$185',c:'+1.4%',pos:true},{n:'META',p:'$527',c:'+1.8%',pos:true},{n:'ASML',p:'€830',c:'+2.1%',pos:true},{n:'TSM',p:'$165',c:'+1.9%',pos:true},{n:'BABA',p:'$78',c:'-1.2%',pos:false},{n:'NVO',p:'$110',c:'+0.9%',pos:true},{n:'LVMH',p:'€780',c:'-0.4%',pos:false},{n:'SHOP',p:'$74',c:'+2.3%',pos:true},{n:'MELI',p:'$1,920',c:'+1.6%',pos:true},{n:'S&P500',p:'5,304',c:'+0.44%',pos:true},{n:'NASDAQ',p:'18,832',c:'+0.88%',pos:true}];
+  const html=[...stocks,...stocks].map(s=>`<span class="tick-item"><span class="tick-name">${s.n}</span><span class="tick-price">${s.p}</span><span class="tick-chg ${s.pos?'pos':'neg'}">${s.c}</span></span>`).join('');
+  document.getElementById('ticker').innerHTML=html;
+}
+function updateMood(val){
+  val=parseInt(val);document.getElementById('mood-val').textContent=val;document.getElementById('mood-needle').style.left=val+'%';
+  let text,bClass,bText;
+  if(val<20){text='Extreme Fear 😨';bClass='badge-red';bText='BEARISH';}else if(val<40){text='Fear 😟';bClass='badge-red';bText='CAUTIOUS';}else if(val<60){text='Neutral 😐';bClass='badge-yellow';bText='NEUTRAL';}else if(val<80){text='Greed Mode 🟢';bClass='badge-green';bText='BULLISH';}else{text='Extreme Greed 🤑';bClass='badge-green';bText='VERY BULLISH';}
+  document.getElementById('mood-text').textContent=text;
+  const b=document.getElementById('mood-badge');b.className='badge '+bClass;b.textContent=bText;
+  document.getElementById('mood-val').className='card-value '+(val>=50?'green':'red');
+}
+
+function getHoldings(){return S.watchlist.filter(s=>s.status==='Bought'&&s.qty>0);}
+function updatePortfolioSummary(){
+  const h=getHoldings();let inv=0;
+  h.forEach(s=>{inv+=(parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0)*s.qty;});
+  const cur=inv*1.1,gain=cur-inv,pct=inv>0?((gain/inv)*100).toFixed(1):0;
+  const fmt=n=>n>0?'$'+Math.round(n).toLocaleString('en-US'):'$0';
+  ['home-invested','port-invested'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=fmt(inv);});
+  ['home-value','port-value'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=fmt(cur);});
+  const ga=document.getElementById('home-gain-abs');if(ga)ga.textContent=(gain>=0?'+':'')+fmt(Math.abs(gain));
+  ['home-pnl-pct'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=(pct>=0?'+':'')+pct+'%';el.className='card-value '+(pct>=0?'green':'red');}});
+  const sc=document.getElementById('home-stock-count');if(sc)sc.textContent='Across '+h.length+' stocks';
+  const hc=document.getElementById('home-holdings-count');if(hc)hc.textContent=h.length;
+  const ph=document.getElementById('port-holdings');if(ph)ph.textContent=h.length;
+  const pp=document.getElementById('port-pnl');if(pp){pp.textContent=(gain>=0?'+':'-')+fmt(Math.abs(gain));pp.className='card-value '+(gain>=0?'green':'red');}
+  const ppct=document.getElementById('port-pnl-pct');if(ppct){ppct.textContent=(pct>=0?'+':'')+pct+'%';ppct.className='card-change '+(pct>=0?'up':'down');}
+}
+function renderPortfolio(){
+  const h=getHoldings();const body=document.getElementById('holdings-body');
+  const empty=document.getElementById('holdings-empty');const tw=document.getElementById('holdings-table-wrap');
+  if(h.length===0){if(empty)empty.style.display='block';if(tw)tw.style.display='none';body.innerHTML='';return;}
+  if(empty)empty.style.display='none';if(tw)tw.style.display='block';
+  body.innerHTML=h.map(s=>{
+    const bp=parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0;
+    const inv=bp*s.qty;const seed=(s.ticker.charCodeAt(0)||65)+(s.ticker.charCodeAt(1)||65);
+    const chg=((seed%30)-5)/100;const cur=bp*(1+chg);const curVal=cur*s.qty;const pnl=curVal-inv;const pnlPct=(chg*100).toFixed(1);const pos=pnl>=0;
+    const fmt=n=>n>100?'$'+Math.round(n).toLocaleString():'$'+n.toFixed(2);
+    return `<tr><td><div class="stock-name">${s.name}</div><div class="stock-ticker">${s.ticker}</div></td>
+    <td><span class="badge badge-gray">${s.exchange.split(' ')[0]}</span></td>
+    <td>${s.qty}</td><td>${bp>0?fmt(bp):'—'}</td><td>${bp>0?fmt(cur):'—'}</td>
+    <td>${bp>0?fmt(inv):'—'}</td><td>${bp>0?fmt(curVal):'—'}</td>
+    <td class="${pos?'pnl-positive':'pnl-negative'}">${bp>0?(pos?'+':'')+fmt(Math.abs(pnl)):'—'}</td>
+    <td class="${pos?'pnl-positive':'pnl-negative'}">${bp>0?(pos?'+':'')+pnlPct+'%':'—'}</td>
+    <td><span class="holding-pill ${s.holdType==='long'?'long-term':'short-term'}">${s.holdType==='long'?'Long':'Short'}</span></td>
+    <td class="text-sm">${s.exit||'—'}</td>
+    <td><button class="delete-btn" onclick="removeFromPortfolio(${s.id})" title="Remove from portfolio">🗑</button></td></tr>`;
+  }).join('');
+  updatePortfolioSummary();
+}
+function removeFromPortfolio(id){
+  const idx=S.watchlist.findIndex(s=>s.id===id);
+  if(idx>-1){S.watchlist[idx].status='Watching';S.watchlist[idx].qty=0;S.watchlist[idx].buyPrice=0;}
+  renderPortfolio();renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);renderHomePreview();updatePortfolioSummary();
+  showToast('Removed from portfolio. Still in watchlist.','success');
+}
+
+function calcTradeTotal(){const q=parseFloat(document.getElementById('t-qty').value)||0,p=parseFloat(document.getElementById('t-price').value)||0;document.getElementById('t-total').textContent=q*p>0?'$'+(q*p).toLocaleString('en-US',{minimumFractionDigits:2}):'$0.00';}
+function addTrade(){
+  const stock=document.getElementById('t-stock').value.trim();if(!stock){showToast('Enter a stock name','error');return;}
+  const qty=parseFloat(document.getElementById('t-qty').value)||0,price=parseFloat(document.getElementById('t-price').value)||0;
+  S.trades.unshift({stock,ticker:document.getElementById('t-ticker').value||stock,action:document.getElementById('t-action').value,exchange:document.getElementById('t-exchange').value,qty,price,date:document.getElementById('t-date').value||new Date().toISOString().split('T')[0],type:document.getElementById('t-type').value,total:qty*price,exit:document.getElementById('t-exit').value||'—',notes:document.getElementById('t-notes').value||'',pnl:null,pnlPct:null});
+  renderTrades(S.currentTradeFilter);document.getElementById('trade-count-badge').textContent=S.trades.length;
+  closeModal('modal-add-trade');showToast('Trade logged!','success');
+  ['t-stock','t-ticker','t-price','t-exit','t-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('t-qty').value='';document.getElementById('t-total').textContent='$0.00';
+}
+function renderTrades(filter){
+  S.currentTradeFilter=filter;const list=document.getElementById('trades-list');if(!list)return;
+  const f=S.trades.filter(t=>filter==='all'||(filter==='buy'&&t.action==='buy')||(filter==='sell'&&t.action==='sell'));
+  if(f.length===0){list.innerHTML='<div class="trade-empty">No trades yet. Log your first trade!</div>';return;}
+  list.innerHTML=f.map(t=>`<div class="trade-item"><div class="trade-action ${t.action}">${t.action.toUpperCase()}</div><div class="trade-info"><div class="trade-stock">${t.stock} <span style="color:var(--text3);font-size:11px">${t.ticker}</span></div><div class="trade-meta">${t.qty} × $${t.price} · ${t.date} · ${t.exchange.split(' ')[0]} · <span class="trade-tag ${t.type==='long'?'trade-tag-long':'trade-tag-short'}">${t.type==='long'?'Long':'Short'}</span></div>${t.exit&&t.exit!=='—'?`<div style="font-size:11px;color:var(--text3);margin-top:3px">📌 ${t.exit}</div>`:''}</div><div class="trade-right"><div class="trade-total">${t.total>0?'$'+t.total.toLocaleString('en-US',{minimumFractionDigits:2}):'—'}</div><div class="trade-pnl" style="color:var(--text3)">Open position</div>${t.notes?`<div class="trade-note">${t.notes.length>40?t.notes.substring(0,40)+'...':t.notes}</div>`:''}</div></div>`).join('');
+}
+function filterTrades(f,el){document.querySelectorAll('#tab-trades .filter-tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTrades(f);}
+
+const typeLabels={'bought-regret':{label:"😬 Shouldn't Have Bought",cls:'type-bought-regret',ruleColor:'red'},'sold-regret':{label:'😤 Sold Too Early/Late',cls:'type-sold-regret',ruleColor:'yellow'},'didnt-buy':{label:'😔 Missed the Entry',cls:'type-didnt-buy',ruleColor:'yellow'},'held-too-long':{label:'⏳ Held Too Long',cls:'type-held-too-long',ruleColor:'purple'},'emotion':{label:'🧠 Emotional Trade',cls:'type-emotion',ruleColor:'red'}};
+const emotionLabels={'none':{label:'—',cls:'em-none'},'fomo':{label:'😰 FOMO',cls:'em-fomo'},'panic':{label:'😱 Panic',cls:'em-panic'},'greed':{label:'🤑 Greed',cls:'em-greed'},'overconfidence':{label:'😤 Overconfident',cls:'em-overconfidence'},'impatience':{label:'⏩ Impatient',cls:'em-impatience'}};
+function updateJournalForm(){
+  const type=document.getElementById('j-type').value,pf=document.getElementById('j-price-fields'),sl=document.getElementById('j-sell-label'),wl=document.getElementById('j-what-label');
+  if(type==='sold-regret'){sl.textContent='Sell Price';pf.style.display='grid';}else if(type==='bought-regret'||type==='held-too-long'){sl.textContent='Current / Exit Price';pf.style.display='grid';}else if(type==='didnt-buy'){pf.style.display='grid';sl.textContent='Price It Reached';}else{pf.style.display='none';document.getElementById('j-pnl-preview').style.display='none';}
+  wl.textContent=type==='didnt-buy'?"Why Didn't You Buy?":type==='sold-regret'?'Why Did You Sell?':'What Happened?';
+}
+function calcJournalPnl(){
+  const b=parseFloat(document.getElementById('j-buy-price').value),s=parseFloat(document.getElementById('j-sell-price').value),pr=document.getElementById('j-pnl-preview');
+  if(b&&s){const pct=((s-b)/b*100).toFixed(1),g=s>b;pr.style.display='block';pr.style.background=g?'var(--green-dim)':'var(--red-dim)';pr.style.border='1px solid '+(g?'rgba(0,230,118,0.2)':'rgba(255,82,82,0.2)');pr.style.color=g?'var(--green)':'var(--red)';pr.textContent=(g?'▲ Gain: +':'▼ Loss: ')+Math.abs(pct)+'%';}else pr.style.display='none';
+}
+function addJournalEntry(){
+  const stock=document.getElementById('j-stock').value.trim();if(!stock){showToast('Enter a stock name','error');return;}
+  const b=parseFloat(document.getElementById('j-buy-price').value)||null,s=parseFloat(document.getElementById('j-sell-price').value)||null;
+  S.journal.unshift({stock,type:document.getElementById('j-type').value,emotion:document.getElementById('j-emotion').value,buyPrice:b,sellPrice:s,pnl:b&&s?(s-b)*10:null,pnlPct:b&&s?parseFloat(((s-b)/b*100).toFixed(1)):null,what:document.getElementById('j-what').value,lesson:document.getElementById('j-lesson').value,rule:document.getElementById('j-rule').value,date:new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'})});
+  renderJournal(S.currentJournalFilter);updateJournalStats();closeModal('modal-add-journal');showToast('Journal entry saved!','success');
+  ['j-stock','j-what','j-lesson','j-rule','j-buy-price','j-sell-price'].forEach(id=>document.getElementById(id).value='');document.getElementById('j-pnl-preview').style.display='none';
+}
+function renderJournal(filter){
+  S.currentJournalFilter=filter;const c=document.getElementById('journal-list');
+  const entries=filter==='all'?S.journal:S.journal.filter(e=>e.type===filter);
+  if(!entries.length){c.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">No entries yet. Click "+ New Entry" to reflect on a trade.</div>';return;}
+  c.innerHTML=entries.map(e=>{
+    const tl=typeLabels[e.type]||{label:e.type,cls:'type-emotion',ruleColor:'red'},em=emotionLabels[e.emotion]||{label:'—',cls:'em-none'};
+    const hasPnl=e.pnl!==null&&e.pnlPct!==null;
+    const rc={'red':'rule-box-red','yellow':'rule-box-yellow','purple':'rule-box-yellow'}[tl.ruleColor]||'rule-box-red';
+    return `<div class="journal-entry"><div class="journal-entry-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'"><div class="entry-type-pill ${tl.cls}">${tl.label}</div><div class="entry-stock">${e.stock}</div>${em.label!=='—'?`<span class="entry-emotion-pill ${em.cls}">${em.label}</span>`:''}<div class="entry-date">${e.date}</div>${hasPnl?`<span class="entry-pnl-tag" style="background:${e.pnl>=0?'var(--green-dim)':'var(--red-dim)'};color:${e.pnl>=0?'var(--green)':'var(--red)'}">${e.pnl>=0?'+':''}${e.pnlPct}%</span>`:''}<div style="color:var(--text3);font-size:12px">▼</div></div><div class="journal-entry-body"><div class="journal-2col"><div><div class="journal-col-label">What Happened</div><div class="journal-col-text">${e.what||'—'}</div></div><div><div class="journal-col-label">Lesson Learned</div><div class="journal-col-text">${e.lesson||'—'}</div></div></div>${e.rule?`<div><div class="journal-col-label">Rule Created</div><div class="rule-box ${rc}">📌 ${e.rule}</div></div>`:''}</div></div>`;
+  }).join('');
+}
+function filterJournal(f,el){document.querySelectorAll('#page-mistakes .filter-tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderJournal(f);}
+function updateJournalStats(){document.getElementById('journal-count').textContent=S.journal.length;document.getElementById('sold-early-count').textContent=S.journal.filter(e=>e.type==='sold-regret').length;document.getElementById('emotional-count').textContent=S.journal.filter(e=>e.emotion!=='none').length;document.getElementById('rules-from-journal').textContent=S.journal.filter(e=>e.rule).length;}
+
+let currentWFilter='all';
+function renderHomePreview(){
+  const p=document.getElementById('home-watchlist-preview');if(!p)return;
+  const rkMap={Low:'<span class="badge badge-green">Low</span>',Medium:'<span class="badge badge-yellow">Med</span>',High:'<span class="badge badge-red">High</span>'};
+  p.innerHTML=S.watchlist.slice(0,5).map(s=>`<tr><td><div class="stock-name">${s.name}</div><div class="stock-ticker">${s.ticker}</div></td><td>${s.price}</td><td class="${s.udir}">${s.upside}</td><td>${rkMap[s.risk]||s.risk}</td></tr>`).join('');
+}
+function renderWatchlist(filter,search){
+  const body=document.getElementById('watchlist-body');
+  const smMap={Watching:'<span class="badge badge-yellow">Watching</span>',Bought:'<span class="badge badge-green">Bought</span>',Avoided:'<span class="badge badge-red">Avoided</span>'};
+  const rkMap={Low:'<span class="badge badge-green">Low</span>',Medium:'<span class="badge badge-yellow">Medium</span>',High:'<span class="badge badge-red">High</span>'};
+  const rows=S.watchlist.filter(s=>{
+    const q=(search||'').toLowerCase();const ms=!q||s.name.toLowerCase().includes(q)||s.ticker.toLowerCase().includes(q)||(s.sector||'').toLowerCase().includes(q)||(s.exchange||'').toLowerCase().includes(q);
+    let mf=true;if(filter==='watching')mf=s.status==='Watching';else if(filter==='bought')mf=s.status==='Bought';else if(filter==='avoided')mf=s.status==='Avoided';else if(filter==='us')mf=s.region==='us';else if(filter==='eu')mf=s.region==='eu';else if(filter==='asia')mf=s.region==='asia';else if(filter==='other')mf=s.region==='other';
+    return ms&&mf;
+  });
+  body.innerHTML=rows.map(s=>`<tr><td><div class="stock-name">${s.name}</div><div class="stock-ticker">${s.ticker}</div></td><td><span class="badge badge-gray">${s.exchange}</span></td><td>${s.sector}</td><td>${s.price}</td><td>${s.target}</td><td class="${s.udir}">${s.upside}</td><td>${rkMap[s.risk]||s.risk}</td><td>${smMap[s.status]||s.status}</td><td class="text-sm">${s.reason}</td><td><button class="delete-btn" onclick="deleteStock(${s.id})" title="Delete">🗑</button></td></tr>`).join('');
+  document.getElementById('watchlist-count').textContent=S.watchlist.length;
+}
+function filterWatchlist(){renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);}
+function filterByStatus(f,el){currentWFilter=f;document.querySelectorAll('#page-watchlist .filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');filterWatchlist();}
+function deleteStock(id){const idx=S.watchlist.findIndex(s=>s.id===id);if(idx>-1)S.watchlist.splice(idx,1);renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);renderHomePreview();updatePortfolioSummary();showToast('Stock removed.','success');}
+function addStockToWatchlist(){
+  const name=document.getElementById('new-stock-name').value.trim();if(!name){showToast('Enter a stock name','error');return;}
+  const exchange=document.getElementById('new-stock-exchange').value,status=document.getElementById('new-stock-status').value;
+  let region='us';if(exchange.includes('LSE')||exchange.includes('Euronext')||exchange.includes('Xetra'))region='eu';else if(exchange.includes('TSE')||exchange.includes('HKEX')||exchange.includes('KRX')||exchange.includes('SGX'))region='asia';else if(exchange.includes('TSX')||exchange.includes('ASX')||exchange.includes('Other'))region='other';
+  const qty=status==='Bought'?(parseFloat(document.getElementById('new-stock-qty').value)||0):0;
+  const buyPrice=status==='Bought'?(parseFloat(document.getElementById('new-stock-buy-price').value)||0):0;
+  S.watchlist.unshift({name,ticker:document.getElementById('new-stock-ticker').value||'—',exchange,region,sector:document.getElementById('new-stock-sector').value||'—',price:document.getElementById('new-stock-price').value||'—',target:document.getElementById('new-stock-target').value||'—',upside:'—',udir:'up',risk:document.getElementById('new-stock-risk').value,status,reason:document.getElementById('new-stock-reason').value||'—',qty,buyPrice,holdType:status==='Bought'?document.getElementById('new-stock-hold-type').value:'long',exit:status==='Bought'?document.getElementById('new-stock-exit').value:'',id:++S.idCounter});
+  closeModal('modal-add-stock');renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);renderHomePreview();
+  if(status==='Bought'){renderPortfolio();updatePortfolioSummary();showToast(name+' added to watchlist AND portfolio! 💼','success');}else showToast(name+' added to watchlist!','success');
+  ['new-stock-name','new-stock-ticker','new-stock-sector','new-stock-price','new-stock-target','new-stock-reason','new-stock-qty','new-stock-buy-price','new-stock-exit'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('new-stock-status').value='Watching';document.getElementById('portfolio-fields').style.display='none';
+}
+
+function renderRules(){
+  document.getElementById('rules-list').innerHTML=S.rules.map((r,i)=>`<div class="rule-card ${r.kept==='broke'?'broken':''}"><div class="rule-num">${String(i+1).padStart(2,'0')}</div><div style="flex:1"><div class="rule-text">${r.text}</div><div class="rule-sub">${r.sub}</div></div><div class="rule-actions"><button class="rule-btn rule-btn-kept" onclick="markRule(${i},'kept')" style="opacity:${r.kept==='kept'?1:0.4}">✓ Kept</button><button class="rule-btn rule-btn-broke" onclick="markRule(${i},'broke')" style="opacity:${r.kept==='broke'?1:0.4}">✗ Broke</button></div></div>`).join('');
+}
+function markRule(idx,action){S.rules[idx].kept=S.rules[idx].kept===action?null:action;document.getElementById('rules-broken').textContent=S.rules.filter(r=>r.kept==='broke').length;document.getElementById('rules-kept').textContent=S.rules.filter(r=>r.kept==='kept').length;renderRules();showToast(action==='kept'?'Rule kept! Great discipline 💪':'Rule broken logged 📓',action==='kept'?'success':'error');}
+function addRule(){const text=document.getElementById('new-rule-text').value.trim();if(!text){showToast('Enter a rule','error');return;}S.rules.push({text,sub:document.getElementById('new-rule-why').value||'',kept:null});document.getElementById('rules-total').textContent=S.rules.length;closeModal('modal-add-rule');renderRules();showToast('New rule added!','success');}
+
+function buildScoreButtons(){document.getElementById('score-btns').innerHTML=Array.from({length:10},(_,i)=>`<button onclick="selectScore(${i+1})" id="score-${i+1}" style="width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text2);transition:all 0.15s">${i+1}</button>`).join('');}
+function selectScore(n){for(let i=1;i<=10;i++){const b=document.getElementById('score-'+i);b.style.background=i<=n?'var(--green-dim)':'transparent';b.style.borderColor=i<=n?'var(--green)':'var(--border)';b.style.color=i<=n?'var(--green)':'var(--text2)';}}
+function setDecision(type){document.querySelectorAll('.decision-btn').forEach(b=>{b.className='decision-btn '+b.classList[1];});document.querySelector('.decision-btn.'+type).classList.add('selected-'+type);const msgs={buy:'✅ BUY — Log the trade when you execute.',wait:'⏳ WAIT — Saved for monitoring.',avoid:'❌ AVOID — Marked as avoided.'};const colors={buy:'var(--green)',wait:'var(--yellow)',avoid:'var(--red)'};const n=document.getElementById('decision-note');n.textContent=msgs[type];n.style.color=colors[type];showToast(msgs[type],'success');}
+function startResearch(){const name=document.getElementById('new-research-name').value.trim();if(name)document.getElementById('research-company-name').textContent=name;closeModal('modal-new-research');showPage('research',null);}
+
+function calcProgress(k){const ls=S.lessons[k].lessons,done=ls.filter(l=>l.done).length;return{done,total:ls.length,pct:Math.round(done/ls.length*100)};}
+function buildRoadmap(){
+  const container=document.getElementById('roadmap'),line=container.querySelector('.roadmap-line');container.innerHTML='';container.appendChild(line);
+  Object.keys(S.lessons).forEach(k=>{
+    const mod=S.lessons[k],prog=calcProgress(k),isOpen=S.openModules[k];
+    const color=mod.color==='green'?'var(--green)':mod.color==='yellow'?'var(--yellow)':mod.color==='red'?'var(--red)':'var(--text3)';
+    const iconClass=prog.pct===100?'done-icon':prog.done>0?'active-icon':'locked-icon';
+    const el=document.createElement('div');el.className='module-card';
+    el.innerHTML=`<div class="module-outer"><div class="module-header" onclick="toggleModule('${k}')"><div class="module-icon-wrap ${iconClass}">${mod.title.split(' ')[0]}</div><div class="module-meta"><div class="module-level">${mod.label}</div><div class="module-title">${mod.title.substring(mod.title.indexOf(' ')+1)}</div><div style="margin-top:8px;width:160px"><div class="progress-track"><div class="progress-fill" style="width:${prog.pct}%;background:${color}"></div></div></div></div><div class="module-right"><div class="module-progress-val" style="color:${color}">${prog.done}/${prog.total}</div><div class="module-progress-text">${prog.pct===100?'Complete ✓':prog.done>0?'In Progress...':'Not Started'}</div><div style="margin-top:6px;font-size:16px;color:var(--text3)">${isOpen?'▲':'▼'}</div></div></div><div class="module-body ${isOpen?'open':''}" id="body-${k}">${mod.lessons.map((l,i)=>`<div class="lesson-item ${l.done?'done-item':''}" onclick="toggleLesson('${k}',${i})"><div class="check-box ${l.done?'done':''}">${l.done?'✓':''}</div><span class="lesson-title">${l.text}</span><span style="margin-left:auto;font-size:10px;color:var(--text3)">${l.time}</span></div>`).join('')}</div></div>`;
+    container.appendChild(el);
+  });updateLearningStats();
+}
+function toggleModule(k){S.openModules[k]=!S.openModules[k];buildRoadmap();}
+function toggleLesson(k,idx){S.lessons[k].lessons[idx].done=!S.lessons[k].lessons[idx].done;if(S.lessons[k].lessons[idx].done)showToast('Lesson complete! +50 XP 🎉','success');buildRoadmap();updateHomeProgress();}
+function updateLearningStats(){
+  let td=0,ta=0;Object.keys(S.lessons).forEach(k=>{const p=calcProgress(k);td+=p.done;ta+=p.total;});
+  document.getElementById('total-done').textContent=td;document.getElementById('total-lessons').textContent=ta;
+  const xp=td*50;document.getElementById('xp-current').textContent=xp;document.getElementById('xp-fill').style.width=Math.min(100,Math.round((xp%1000)/10))+'%';
+  const levels=[{min:0,label:'📗 Beginner'},{min:5,label:'📘 Learner'},{min:10,label:'📊 Analyst'},{min:16,label:'📈 Senior Analyst'},{min:21,label:'🏆 Expert'}];
+  let lvl=levels[0];for(const l of levels)if(td>=l.min)lvl=l;document.getElementById('xp-level-label').textContent=lvl.label;
+  let nl='All complete! 🎉';outer:for(const k of Object.keys(S.lessons))for(const l of S.lessons[k].lessons)if(!l.done){nl=l.text;break outer;}
+  const nt=document.getElementById('next-lesson-text');if(nt)nt.textContent=nl;
+}
+function updateHomeProgress(){
+  const mods=['mod1','mod2','mod3'];let total=0,done=0;
+  mods.forEach((k,i)=>{const p=calcProgress(k);total+=p.total;done+=p.done;const el=document.getElementById('home-l'+(i+1)),bar=document.getElementById('home-l'+(i+1)+'-bar');if(el)el.textContent=p.pct+'%';if(bar)bar.style.width=p.pct+'%';});
+  const op=document.getElementById('home-overall-pct');if(op)op.textContent=Math.round(done/total*100)+'%';
+}
+function setDate(){const el=document.getElementById('today-date');if(el)el.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+function checkMarketStatus(){
+  const est=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));const mins=est.getHours()*60+est.getMinutes();
+  const isOpen=est.getDay()>=1&&est.getDay()<=5&&mins>=570&&mins<960;
+  const lbl=document.getElementById('market-label'),dot=document.querySelector('.market-status .dot');
+  if(lbl)lbl.textContent=isOpen?'NYSE Open':'NYSE Closed';if(dot)dot.style.background=isOpen?'var(--green)':'var(--red)';
+}
+setDate();buildTicker();buildRoadmap();renderWatchlist('all','');renderHomePreview();renderTrades('all');renderJournal('all');renderRules();buildScoreButtons();updateJournalStats();updatePortfolioSummary();checkMarketStatus();setInterval(checkMarketStatus,60000);setTimeout(()=>updateMood(68),300);document.getElementById('t-date').value=new Date().toISOString().split('T')[0];
+
+// ══════════════════════════════════════
+// 1. DARK / LIGHT MODE TOGGLE
+// ══════════════════════════════════════
+function toggleTheme(){
+  const root=document.documentElement;
+  const dark=root.getAttribute('data-theme')==='dark';
+  root.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('themebtn').textContent=dark?'☀️':'🌙';
+  renderPieChart(); // re-draw pie with new bg colours
+}
+
+// ══════════════════════════════════════
+// 2. CURRENCY CONVERTER
+// ══════════════════════════════════════
+const FX={USD:1,EUR:0.92,GBP:0.79,JPY:153.4,INR:83.1,CAD:1.36};
+function doConvert(){
+  const amt=parseFloat(document.getElementById('cv-amt').value)||0;
+  const from=document.getElementById('cv-from').value;
+  const base=amt/FX[from];
+  const targets=Object.keys(FX).filter(k=>k!==from);
+  document.getElementById('cv-result').innerHTML=targets.slice(0,3).map(k=>`<b style="color:var(--text)">${(base*FX[k]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} ${k}</b>`).join(' <span style="color:var(--text3)">·</span> ');
+  document.getElementById('cv-rates').innerHTML=Object.entries(FX).filter(([k])=>k!=='USD').map(([k,v])=>`<span class="conv-rate">1 USD = <b>${v} ${k}</b></span>`).join('');
+}
+doConvert();
+
+// ══════════════════════════════════════
+// 3. PORTFOLIO ALLOCATION PIE CHART
+// ══════════════════════════════════════
+const PIE_COLS=['#00e676','#448aff','#ffd740','#ff5252','#b388ff','#ff9100','#00bcd4','#f06292','#a5d6a7','#ffb74d'];
+function renderPieChart(){
+  const h=getHoldings();
+  const empty=document.getElementById('pie-empty');
+  const wrap=document.getElementById('pie-wrap');
+  if(!h.length){empty.style.display='block';wrap.style.display='none';return;}
+  empty.style.display='none';wrap.style.display='flex';
+  const sectorTotals={};
+  h.forEach(s=>{const v=(parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0)*s.qty;sectorTotals[s.sector]=(sectorTotals[s.sector]||0)+v;});
+  const total=Object.values(sectorTotals).reduce((a,b)=>a+b,0);if(!total)return;
+  const entries=Object.entries(sectorTotals).sort((a,b)=>b[1]-a[1]);
+  const canvas=document.getElementById('pie-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,170,170);
+  let angle=-Math.PI/2;
+  entries.forEach(([,val],i)=>{
+    const slice=(val/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(85,85);ctx.arc(85,85,78,angle,angle+slice);ctx.closePath();
+    ctx.fillStyle=PIE_COLS[i%PIE_COLS.length];ctx.fill();
+    const bg=getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
+    ctx.strokeStyle=bg;ctx.lineWidth=2;ctx.stroke();
+    angle+=slice;
+  });
+  // donut hole
+  ctx.beginPath();ctx.arc(85,85,34,0,Math.PI*2);
+  const cardBg=getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
+  ctx.fillStyle=cardBg;ctx.fill();
+  const textCol=getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+  ctx.fillStyle=textCol;ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(h.length+' holdings',85,85);
+  document.getElementById('pie-legend').innerHTML=entries.map(([sec,val],i)=>`<div class="pie-leg-item"><div class="pie-dot" style="background:${PIE_COLS[i%PIE_COLS.length]}"></div><span style="flex:1">${sec}</span><span class="pie-pct">${((val/total)*100).toFixed(1)}%</span></div>`).join('');
+}
+
+// ══════════════════════════════════════
+// 4. STOCK NOTES
+// ══════════════════════════════════════
+let _noteId=null;
+function openNoteModal(id){
+  const s=S.watchlist.find(x=>x.id===id);if(!s)return;
+  _noteId=id;
+  document.getElementById('notes-ticker').textContent=s.ticker;
+  document.getElementById('notes-name').textContent=s.name;
+  document.getElementById('notes-text').value=s.notes||'';
+  openModal('modal-notes');
+}
+function saveNote(){
+  if(!_noteId)return;
+  const idx=S.watchlist.findIndex(s=>s.id===_noteId);
+  if(idx>-1)S.watchlist[idx].notes=document.getElementById('notes-text').value||'';
+  closeModal('modal-notes');_noteId=null;
+  renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);
+  showToast('Notes saved! 📝','success');
+}
+
+// ══════════════════════════════════════
+// 5. EXPORT TO CSV
+// ══════════════════════════════════════
+function exportCSV(){
+  let csv='=== PORTFOLIO & WATCHLIST ===\nName,Ticker,Exchange,Sector,Price,Target,Upside,Risk,Status,Qty,BuyPrice,HoldType,Exit,Reason\n';
+  S.watchlist.forEach(s=>{csv+=`"${s.name}",${s.ticker},"${s.exchange}","${s.sector}",${s.price},${s.target},${s.upside},${s.risk},${s.status},${s.qty},${s.buyPrice},${s.holdType},"${s.exit}","${s.reason}"\n`;});
+  csv+='\n=== TRADES ===\nStock,Ticker,Action,Exchange,Qty,Price,Date,Type,Total,Notes\n';
+  S.trades.forEach(t=>{csv+=`"${t.stock}",${t.ticker},${t.action},"${t.exchange}",${t.qty},${t.price},${t.date},${t.type},${t.total},"${t.notes}"\n`;});
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stockos_export_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  showToast('CSV exported! 📤','success');
+}
+
+// ══════════════════════════════════════
+// 6. SECTOR FILTER ON WATCHLIST
+// ══════════════════════════════════════
+let _sectorFilter='all';
+function buildSectorChips(){
+  const sectors=[...new Set(S.watchlist.map(s=>s.sector))].sort();
+  const el=document.getElementById('sector-chips');if(!el)return;
+  el.innerHTML=`<button class="sector-chip active" onclick="setSector('all',this)">All</button>`+
+    sectors.map(s=>`<button class="sector-chip" onclick="setSector('${s.replace(/'/g,"\\'")}',this)">${s}</button>`).join('');
+}
+function setSector(sec,el){
+  _sectorFilter=sec;
+  document.querySelectorAll('.sector-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');filterWatchlist();
+}
+
+// Override renderWatchlist to include sector filter, notes, Add-to-Portfolio btn
+const _origRenderWatchlist=renderWatchlist;
+function renderWatchlist(filter,search){
+  const body=document.getElementById('watchlist-body');
+  const smMap={Watching:'<span class="badge badge-yellow">Watching</span>',Bought:'<span class="badge badge-green">Bought</span>',Avoided:'<span class="badge badge-red">Avoided</span>'};
+  const rkMap={Low:'<span class="badge badge-green">Low</span>',Medium:'<span class="badge badge-yellow">Medium</span>',High:'<span class="badge badge-red">High</span>'};
+  const rows=S.watchlist.filter(s=>{
+    const q=(search||'').toLowerCase();
+    const ms=!q||s.name.toLowerCase().includes(q)||s.ticker.toLowerCase().includes(q)||(s.sector||'').toLowerCase().includes(q)||(s.exchange||'').toLowerCase().includes(q);
+    let mf=true;
+    if(filter==='watching')mf=s.status==='Watching';
+    else if(filter==='bought')mf=s.status==='Bought';
+    else if(filter==='avoided')mf=s.status==='Avoided';
+    else if(filter==='us')mf=s.region==='us';
+    else if(filter==='eu')mf=s.region==='eu';
+    else if(filter==='asia')mf=s.region==='asia';
+    else if(filter==='other')mf=s.region==='other';
+    const ms2=_sectorFilter==='all'||s.sector===_sectorFilter;
+    return ms&&mf&&ms2;
+  });
+  const isBought=s=>s.status==='Bought';
+  body.innerHTML=rows.map(s=>`<tr>
+    <td><div class="stock-name">${s.name}${s.notes?'<span class="note-dot" title="Has notes"></span>':''}</div><div class="stock-ticker">${s.ticker}</div></td>
+    <td><span class="badge badge-gray">${s.exchange}</span></td>
+    <td>${s.sector}</td><td>${s.price}</td><td>${s.target}</td>
+    <td class="${s.udir}">${s.upside}</td>
+    <td>${rkMap[s.risk]||s.risk}</td>
+    <td>${smMap[s.status]||s.status}</td>
+    <td class="text-sm">${s.reason}</td>
+    <td style="white-space:nowrap">
+      <button class="atp-btn" onclick="openQadd(${s.id})" ${isBought(s)?'disabled':''}>${isBought(s)?'✓ Owned':'+ Portfolio'}</button>
+      <button class="note-btn" onclick="openNoteModal(${s.id})" style="margin-left:4px">📝</button>
+      <button class="delete-btn" onclick="deleteStock(${s.id})" title="Delete">🗑</button>
+    </td>
+  </tr>`).join('');
+  document.getElementById('watchlist-count').textContent=S.watchlist.length;
+}
+
+// ══════════════════════════════════════
+// 7. PRICE ALERTS
+// ══════════════════════════════════════
+function addAlert(){
+  const name=document.getElementById('al-name').value.trim();if(!name){showToast('Enter stock name','error');return;}
+  const target=parseFloat(document.getElementById('al-target').value);if(!target){showToast('Enter target price','error');return;}
+  S.alerts=S.alerts||[];
+  S.alerts.push({id:++S.idCounter,name,ticker:document.getElementById('al-ticker').value.trim()||name,current:parseFloat(document.getElementById('al-cur').value)||target*0.98,target,dir:document.getElementById('al-dir').value,triggered:false});
+  ['al-name','al-ticker','al-cur','al-target'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  closeModal('modal-add-alert');renderAlerts();updateAlertBadge();
+  showToast('Alert set! 🔔','success');
+}
+function deleteAlert(id){S.alerts=S.alerts.filter(a=>a.id!==id);renderAlerts();updateAlertBadge();}
+function renderAlerts(){
+  const el=document.getElementById('alerts-list');if(!el)return;
+  S.alerts=S.alerts||[];
+  if(!S.alerts.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">No alerts yet. Click "+ Add Alert".</div>';return;}
+  el.innerHTML=S.alerts.map(a=>`<div class="alert-item ${a.triggered?'alert-triggered':''}">
+    <div class="alert-ticker">${a.ticker}</div>
+    <div class="alert-dir-badge ${a.dir==='above'?'dir-above':'dir-below'}">${a.dir==='above'?'↑ Above':'↓ Below'}</div>
+    <div style="font-weight:700;font-size:13px">$${a.target}</div>
+    <div class="text-sm">Current: $${a.current.toFixed(2)}</div>
+    <div style="flex:1"></div>
+    ${a.triggered?'<span class="badge badge-green">🔔 Triggered!</span>':''}
+    <button class="delete-btn" onclick="deleteAlert(${a.id})">🗑</button>
+  </div>`).join('');
+  document.getElementById('alert-active-c').textContent=S.alerts.filter(a=>!a.triggered).length;
+  document.getElementById('alert-trig-c').textContent=S.alerts.filter(a=>a.triggered).length;
+}
+function updateAlertBadge(){
+  S.alerts=S.alerts||[];
+  const n=S.alerts.filter(a=>!a.triggered).length;
+  const b=document.getElementById('alert-badge');if(b)b.textContent=n;
+}
+function simulatePrices(){
+  S.alerts=S.alerts||[];let hit=0;
+  S.alerts.forEach(a=>{
+    if(a.triggered)return;
+    const move=(Math.random()-0.35)*0.06;
+    a.current=parseFloat((a.current*(1+move)).toFixed(2));
+    if((a.dir==='above'&&a.current>=a.target)||(a.dir==='below'&&a.current<=a.target)){
+      a.triggered=true;hit++;showToast(`🔔 ${a.ticker} hit $${a.target}!`,'success');
+    }
+  });
+  if(!hit)showToast('Prices moved — no alerts triggered yet.','success');
+  renderAlerts();updateAlertBadge();
+}
+
+// ══════════════════════════════════════
+// 8. DASHBOARD WIDGETS (drag & pin)
+// ══════════════════════════════════════
+const WIDGETS=[
+  {id:'invested',label:'Total Invested',icon:'💰',getValue:()=>{const h=getHoldings();let i=0;h.forEach(s=>{i+=(parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0)*s.qty;});return{val:'$'+Math.round(i).toLocaleString(),sub:'Cost basis',cls:''};},},
+  {id:'curval',label:'Current Value',icon:'📈',getValue:()=>{const h=getHoldings();let i=0;h.forEach(s=>{i+=(parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0)*s.qty;});return{val:'$'+Math.round(i*1.1).toLocaleString(),sub:'Est. value +10%',cls:'green'};},},
+  {id:'pnl',label:'Total P&L',icon:'📊',getValue:()=>{const h=getHoldings();let i=0;h.forEach(s=>{i+=(parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0)*s.qty;});const g=i*0.1,p=i>0?(g/i*100).toFixed(1):0;return{val:(g>=0?'+$':'-$')+Math.round(Math.abs(g)).toLocaleString(),sub:(p>=0?'+':'')+p+'% unrealized',cls:g>=0?'green':'red'};},},
+  {id:'holdings',label:'Holdings',icon:'🏦',getValue:()=>({val:getHoldings().length,sub:'Active positions',cls:''}),},
+];
+let _widgetOrder=['invested','curval','pnl','holdings'];
+let _pinnedWidgets=[];
+let _dragSrc=null;
+function renderWidgets(){
+  const grid=document.getElementById('widget-grid');if(!grid)return;
+  const pinned=_pinnedWidgets.filter(id=>_widgetOrder.includes(id));
+  const rest=_widgetOrder.filter(id=>!pinned.includes(id));
+  const order=[...pinned,...rest];
+  grid.innerHTML=order.map(id=>{
+    const w=WIDGETS.find(x=>x.id===id);if(!w)return'';
+    const {val,sub,cls}=w.getValue();
+    const isPinned=_pinnedWidgets.includes(id);
+    return `<div class="widget-card" draggable="true" data-wid="${id}"
+      ondragstart="wds(event)" ondragover="wdo(event)" ondrop="wdd(event)" ondragleave="wdl(event)">
+      <div class="widget-hdr">
+        <span style="font-size:18px">${w.icon}</span>
+        <button class="widget-pin ${isPinned?'pinned':''}" onclick="togglePin('${id}')" title="${isPinned?'Unpin':'Pin to top'}">📌</button>
+      </div>
+      <div class="card-label">${w.label}</div>
+      <div class="card-value ${cls}" style="font-size:22px">${val}</div>
+      <div class="text-sm" style="margin-top:4px">${sub}</div>
+    </div>`;
+  }).join('');
+}
+function wds(e){_dragSrc=e.currentTarget;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function wdo(e){e.preventDefault();e.currentTarget.classList.add('drag-over');e.dataTransfer.dropEffect='move';}
+function wdl(e){e.currentTarget.classList.remove('drag-over');}
+function wdd(e){
+  e.preventDefault();const tgt=e.currentTarget;tgt.classList.remove('drag-over');
+  if(!_dragSrc||_dragSrc===tgt)return;
+  const s=_dragSrc.dataset.wid,t=tgt.dataset.wid;
+  const si=_widgetOrder.indexOf(s),ti=_widgetOrder.indexOf(t);
+  if(si>-1&&ti>-1){_widgetOrder.splice(si,1);_widgetOrder.splice(ti,0,s);}
+  document.querySelectorAll('.widget-card').forEach(c=>c.classList.remove('dragging'));
+  renderWidgets();
+}
+function togglePin(id){
+  const i=_pinnedWidgets.indexOf(id);
+  if(i>-1)_pinnedWidgets.splice(i,1);else _pinnedWidgets.unshift(id);
+  renderWidgets();showToast(_pinnedWidgets.includes(id)?'Widget pinned! 📌':'Widget unpinned','success');
+}
+
+// ══════════════════════════════════════
+// 9. ADD TO PORTFOLIO FROM WATCHLIST
+// ══════════════════════════════════════
+let _qaddId=null;
+function openQadd(id){
+  const s=S.watchlist.find(x=>x.id===id);if(!s||s.status==='Bought')return;
+  _qaddId=id;
+  document.getElementById('qadd-name').textContent=s.name+' ('+s.ticker+')';
+  document.getElementById('qadd-qty').value='';
+  document.getElementById('qadd-price').value=parseFloat(s.price.replace(/[^0-9.]/g,''))||'';
+  openModal('modal-qadd');
+}
+function confirmQadd(){
+  if(!_qaddId)return;
+  const idx=S.watchlist.findIndex(s=>s.id===_qaddId);if(idx<0)return;
+  const qty=parseFloat(document.getElementById('qadd-qty').value)||0;
+  const price=parseFloat(document.getElementById('qadd-price').value)||0;
+  if(!qty||!price){showToast('Enter quantity and price','error');return;}
+  S.watchlist[idx].status='Bought';S.watchlist[idx].qty=qty;S.watchlist[idx].buyPrice=price;
+  S.watchlist[idx].holdType=document.getElementById('qadd-hold').value;
+  S.watchlist[idx].exit=document.getElementById('qadd-exit').value;
+  closeModal('modal-qadd');_qaddId=null;
+  renderWatchlist(currentWFilter,document.getElementById('watchlist-search').value);
+  renderPortfolio();updatePortfolioSummary();renderPieChart();renderWidgets();
+  showToast(S.watchlist[idx].name+' added to portfolio! 💼','success');
+}
+
+// ══════════════════════════════════════
+// 10. P&L CALCULATOR
+// ══════════════════════════════════════
+function calcPnl(){
+  const qty=parseFloat(document.getElementById('pc-qty').value)||0;
+  const buy=parseFloat(document.getElementById('pc-buy').value)||0;
+  const sell=parseFloat(document.getElementById('pc-sell').value)||0;
+  const fee=parseFloat(document.getElementById('pc-fee').value)||0;
+  const res=document.getElementById('pc-result');
+  if(!qty||!buy||!sell){res.innerHTML='<div style="color:var(--text3);text-align:center;padding:30px 0;font-size:12px">Fill in all fields to calculate</div>';return;}
+  const cost=buy*qty,proceeds=sell*qty-fee,pnl=proceeds-cost,pct=(pnl/cost*100).toFixed(2),pos=pnl>=0;
+  res.innerHTML=`<div class="pnl-result ${pos?'pnl-gain':'pnl-loss'}" style="font-size:18px;margin-bottom:16px">
+    ${pos?'▲ GAIN +$':'▼ LOSS -$'}${Math.abs(pnl).toFixed(2)} (${pos?'+':''}${pct}%)
+  </div>
+  <div style="display:grid;gap:8px;font-size:12px">
+    <div class="flex-between"><span style="color:var(--text3)">Shares</span><b>${qty}</b></div>
+    <div class="flex-between"><span style="color:var(--text3)">Buy Price</span><span>$${buy.toFixed(2)}</span></div>
+    <div class="flex-between"><span style="color:var(--text3)">Sell Price</span><span>$${sell.toFixed(2)}</span></div>
+    <div class="flex-between"><span style="color:var(--text3)">Cost Basis</span><span>$${cost.toFixed(2)}</span></div>
+    <div class="flex-between"><span style="color:var(--text3)">Gross Proceeds</span><span>$${(sell*qty).toFixed(2)}</span></div>
+    <div class="flex-between"><span style="color:var(--text3)">Fees</span><span style="color:var(--red)">-$${fee.toFixed(2)}</span></div>
+    <div class="flex-between" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px">
+      <b>Net P&L</b><b style="color:${pos?'var(--green)':'var(--red)'}">${pos?'+':'-'}$${Math.abs(pnl).toFixed(2)}</b>
+    </div>
+  </div>`;
+}
+function renderPnlHoldings(){
+  const h=getHoldings();const el=document.getElementById('pc-holdings');if(!el)return;
+  if(!h.length){el.innerHTML='<div style="padding:20px;color:var(--text3);font-size:12px;text-align:center">No holdings yet.</div>';return;}
+  el.innerHTML=h.map(s=>{
+    const bp=parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0;
+    return `<div class="calc-row" onclick="fillPnlCalc(${s.id})">
+      <b style="min-width:50px">${s.ticker}</b>
+      <span style="flex:1;color:var(--text2)">${s.name}</span>
+      <span class="text-sm">Qty: ${s.qty}</span>
+      <span class="text-sm">Buy: $${bp.toFixed(2)}</span>
+      <span class="badge badge-blue" style="margin-left:8px">Fill →</span>
+    </div>`;
+  }).join('');
+}
+function fillPnlCalc(id){
+  const s=S.watchlist.find(x=>x.id===id);if(!s)return;
+  const bp=parseFloat(String(s.buyPrice).replace(/[^0-9.]/g,''))||0;
+  document.getElementById('pc-ticker').value=s.ticker;
+  document.getElementById('pc-qty').value=s.qty;
+  document.getElementById('pc-buy').value=bp.toFixed(2);
+  document.getElementById('pc-sell').value='';
+  calcPnl();showToast('Filled! Enter a sell price. 🧮','success');
+  document.getElementById('pc-sell').focus();
+}
+
+// ── Override showPage to handle new pages + re-render ──
+const _origShowPage=showPage;
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  // also handle non-.page divs for new pages
+  ['alerts','pnlcalc'].forEach(pid=>{
+    const pg=document.getElementById('page-'+pid);
+    if(pg)pg.style.display='none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg){
+    if(['alerts','pnlcalc'].includes(id)){pg.style.display='block';}
+    else{pg.classList.add('active');}
+  }
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+  if(id==='portfolio'){renderPortfolio();renderTrades(S.currentTradeFilter);}
+  if(id==='home'){renderHomePreview();updatePortfolioSummary();renderPieChart();renderWidgets();}
+  if(id==='alerts'){S.alerts=S.alerts||[];renderAlerts();updateAlertBadge();}
+  if(id==='pnlcalc'){renderPnlHoldings();}
+}
+
+// ── Init new features ──
+S.alerts=S.alerts||[];
+buildSectorChips();
+renderWidgets();
+renderPieChart();
+updateAlertBadge();
+
+</script>
+</body>
+</html>
